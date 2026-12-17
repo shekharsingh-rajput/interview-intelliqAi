@@ -1,4 +1,4 @@
-// Lazy-loaded Chart.js analytics module for Dashboard
+// Lazy-loaded Chart.js analytics module for Dashboard (Warm Ceramic Palette)
 
 let chartJsPromise = null;
 let scoreChartInstance = null;
@@ -27,7 +27,7 @@ export async function renderDashboardCharts(stats) {
   const domainCanvas = document.getElementById('domainChart');
   if (!scoreCanvas || !domainCanvas) return;
 
-  // Score history chart
+  // Score history line chart
   const ctx1 = scoreCanvas.getContext('2d');
   if (scoreChartInstance) scoreChartInstance.destroy();
 
@@ -43,14 +43,15 @@ export async function renderDashboardCharts(stats) {
         {
           label: 'Score %',
           data: scores.length ? scores : [0],
-          borderColor: '#6366F1',
-          backgroundColor: 'rgba(99, 102, 241, 0.14)',
-          borderWidth: 2,
+          borderColor: '#B5573B',
+          backgroundColor: 'rgba(181, 87, 59, 0.14)',
+          borderWidth: 2.5,
           fill: true,
-          tension: 0.4,
-          pointBackgroundColor: '#22D3EE',
-          pointBorderColor: '#6366F1',
-          pointRadius: 4
+          tension: 0.36,
+          pointBackgroundColor: '#C9963F',
+          pointBorderColor: '#B5573B',
+          pointBorderWidth: 2,
+          pointRadius: 4.5
         }
       ]
     },
@@ -62,18 +63,18 @@ export async function renderDashboardCharts(stats) {
         y: {
           min: 0,
           max: 100,
-          grid: { color: 'rgba(31, 41, 55, 0.8)' },
-          ticks: { color: '#94A3B8', callback: (v) => `${v}%` }
+          grid: { color: 'rgba(32, 27, 22, 0.08)' },
+          ticks: { color: '#5B5249', callback: (v) => `${v}%` }
         },
         x: {
-          grid: { color: 'rgba(31, 41, 55, 0.55)' },
-          ticks: { color: '#94A3B8' }
+          grid: { color: 'rgba(32, 27, 22, 0.05)' },
+          ticks: { color: '#5B5249' }
         }
       }
     }
   });
 
-  // Domain chart
+  // Domain performance doughnut chart
   const ctx2 = domainCanvas.getContext('2d');
   if (domainChartInstance) domainChartInstance.destroy();
 
@@ -81,14 +82,14 @@ export async function renderDashboardCharts(stats) {
   const domainLabels = domainEntries.map(([k]) => k);
   const domainScores = domainEntries.map(([, v]) => v.avgScore);
   const colors = [
-    '#6366F1',
-    '#22D3EE',
-    '#10B981',
-    '#818CF8',
-    '#F59E0B',
-    '#F43F5E',
-    '#38BDF8',
-    '#A78BFA'
+    '#B5573B',
+    '#5F6E4F',
+    '#C9963F',
+    '#34415A',
+    '#8B6B4D',
+    '#D4846A',
+    '#7D8F6B',
+    '#5C6F8C'
   ];
 
   domainChartInstance = new ChartLib(ctx2, {
@@ -98,8 +99,11 @@ export async function renderDashboardCharts(stats) {
       datasets: [
         {
           data: domainScores.length ? domainScores : [1],
-          backgroundColor: colors.slice(0, domainLabels.length || 1),
-          borderWidth: 0
+          backgroundColor: domainLabels.length
+            ? colors.slice(0, domainLabels.length)
+            : ['#E9E0D0'],
+          borderColor: '#F4EFE6',
+          borderWidth: 2
         }
       ]
     },
@@ -109,10 +113,10 @@ export async function renderDashboardCharts(stats) {
       plugins: {
         legend: {
           position: 'bottom',
-          labels: { color: '#94A3B8', boxWidth: 12, padding: 12 }
+          labels: { color: '#5B5249', boxWidth: 12, padding: 14 }
         }
       },
-      cutout: '65%'
+      cutout: '64%'
     }
   });
 }

@@ -19,7 +19,7 @@ export default function PlaneTakeoffButton({
     };
   }, []);
 
-  const runTakeoff = ({ onDone, duration = 0.52 } = {}) => {
+  const runTakeoff = ({ onDone, duration = 1.25 } = {}) => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       onDone?.();
       return;
@@ -41,13 +41,13 @@ export default function PlaneTakeoffButton({
         onComplete: () => {
           clickLockRef.current = false;
           gsap.set(plane, { opacity: 0, x: -28 });
-          gsap.to(label, { opacity: 1, duration: 0.16, ease: 'power1.out' });
+          gsap.to(label, { opacity: 1, duration: 0.25, ease: 'power1.out' });
           onDone?.();
         }
       })
       .to(label, {
         opacity: 0,
-        duration: 0.12,
+        duration: 0.2,
         ease: 'power1.out'
       })
       .fromTo(
@@ -59,15 +59,15 @@ export default function PlaneTakeoffButton({
           rotation: 0,
           opacity: 1,
           duration,
-          ease: 'power2.inOut'
+          ease: 'power1.inOut'
         },
-        0.04
+        0.08
       );
   };
 
   const handlePointerEnter = (e) => {
     if (e?.pointerType === 'touch' || clickLockRef.current) return;
-    runTakeoff({ duration: 0.55 });
+    runTakeoff({ duration: 1.25 });
   };
 
   const handleClick = (e) => {
@@ -79,7 +79,7 @@ export default function PlaneTakeoffButton({
 
     clickLockRef.current = true;
     runTakeoff({
-      duration: 0.44,
+      duration: 0.95,
       onDone: () => onClick?.(e)
     });
   };

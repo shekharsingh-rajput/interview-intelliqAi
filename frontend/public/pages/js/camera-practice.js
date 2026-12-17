@@ -3,23 +3,23 @@
 let mediaStream = null;
 
 export async function startCameraPractice() {
-  const aside = document.getElementById('cameraAside');
+  const camWrap = document.getElementById('cameraBoxWrap');
   const video = document.getElementById('cameraFeed');
-  if (!aside || !video) return;
+  if (!camWrap || !video) return;
 
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-    aside.style.display = 'none';
+    camWrap.style.display = 'none';
     showToast('Webcam API is not supported in this browser', 'warning');
     return;
   }
 
-  aside.style.display = 'flex';
+  camWrap.style.display = 'block';
   try {
     mediaStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
     video.srcObject = mediaStream;
   } catch (err) {
     console.warn('Camera not available:', err);
-    aside.style.display = 'none';
+    camWrap.style.display = 'none';
     showToast('Camera not available or permission denied', 'warning');
   }
 }

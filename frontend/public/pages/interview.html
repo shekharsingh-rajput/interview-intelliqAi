@@ -5,413 +5,453 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Interview — IntelliqAI</title>
   <meta name="description" content="Live AI-powered technical interview session with real-time feedback and optional webcam practice." />
-  <meta name="theme-color" content="#090D16" />
+  <meta name="theme-color" content="#F4EFE6" />
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-base: #090D16;
-      --bg-surface: #111827;
-      --bg-elevated: #172033;
-      --border-subtle: #1F2937;
-      --accent-primary: #6366F1;
-      --accent-hover: #818CF8;
-      --accent-secondary: #22D3EE;
-      --status-success: #10B981;
-      --status-warning: #F59E0B;
-      --status-error: #F43F5E;
-      --text-primary: #F8FAFC;
-      --text-secondary: #94A3B8;
-      --gradient-hero: linear-gradient(135deg, #6366F1 0%, #22D3EE 100%);
-      --glow-primary: 0 0 28px rgba(99, 102, 241, 0.28);
+      --paper: #F4EFE6;
+      --linen: #E9E0D0;
+      --ink: #201B16;
+      --ink-soft: #5B5249;
+      --clay: #B5573B;
+      --clay-deep: #9E4930;
+      --moss: #5F6E4F;
+      --ochre: #C9963F;
+      --dusk: #34415A;
+      --font-display: 'Fraunces', Georgia, serif;
+      --font-sans: 'Source Sans 3', system-ui, -apple-system, sans-serif;
+      --glass-bg: rgba(255, 255, 255, 0.28);
+      --glass-border: rgba(255, 255, 255, 0.45);
+      --shadow-warm: 0 20px 60px rgba(60, 40, 20, 0.10);
 
-      /* Aliases used by interview-engine.js */
-      --accent: var(--accent-primary);
-      --accent3: var(--accent-secondary);
-      --success: var(--status-success);
-      --warning: var(--status-warning);
-      --error: var(--status-error);
+      /* Aliases consumed by interview-engine.js */
+      --accent: var(--clay);
+      --accent3: var(--dusk);
+      --success: var(--moss);
+      --warning: #9C6F1E;
+      --error: #9E2A2B;
     }
 
     *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
     html, body { overflow-x: clip; }
     body {
-      font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
-      background: var(--bg-base);
-      color: var(--text-primary);
+      font-family: var(--font-sans);
+      background: var(--paper);
+      color: var(--ink);
       min-height: 100vh;
+      line-height: 1.55;
       -webkit-font-smoothing: antialiased;
     }
-    h1,h2,h3,h4 { font-family: 'Syne', system-ui, sans-serif; }
+    h1, h2, h3, h4 { font-family: var(--font-display); color: var(--ink); }
 
-    :focus-visible { outline: 2px solid var(--accent-hover); outline-offset: 2px; }
+    :focus-visible { outline: 2px solid var(--clay); outline-offset: 3px; }
 
-    .layout { display: flex; min-height: 100vh; }
-
-    /* INTERVIEW PANEL */
-    .interview-panel {
-      flex: 1; display: flex; flex-direction: column;
-      max-width: 760px; width: 100%; margin: 0 auto; padding: 0 24px 40px;
+    /* Organic background blobs */
+    .bg-blobs {
+      position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none;
+    }
+    .blob { position: absolute; border-radius: 50%; filter: blur(60px); }
+    .blob-clay {
+      width: 440px; height: 440px; top: -120px; left: -100px; opacity: 0.30;
+      background: radial-gradient(circle, #B5573B 0%, rgba(181, 87, 59, 0.16) 58%, transparent 76%);
+    }
+    .blob-ochre {
+      width: 400px; height: 400px; bottom: -100px; right: -100px; opacity: 0.34;
+      background: radial-gradient(circle, #C9963F 0%, rgba(201, 150, 63, 0.18) 58%, transparent 76%);
     }
 
-    /* HEADER BAR */
+    .glass-panel {
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px) saturate(140%);
+      -webkit-backdrop-filter: blur(18px) saturate(140%);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), var(--shadow-warm);
+    }
+
+    @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+      .glass-panel, .header-bar { background: rgba(233, 224, 208, 0.94); }
+    }
+
+    /* TOP GLASS BAR */
     .header-bar {
+      position: sticky; top: 0; z-index: 60;
+      background: rgba(244, 239, 230, 0.58);
+      backdrop-filter: blur(18px) saturate(140%);
+      -webkit-backdrop-filter: blur(18px) saturate(140%);
+      border-bottom: 1px solid rgba(32, 27, 22, 0.08);
+    }
+    .header-inner {
+      max-width: 1160px; margin: 0 auto; padding: 12px 24px;
       display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
-      padding: 16px 0 20px; border-bottom: 1px solid var(--border-subtle); margin-bottom: 28px;
     }
 
-    .logo {
-      font-family: 'Syne', system-ui, sans-serif; font-weight: 800; font-size: 19px;
-      color: var(--text-primary); text-decoration: none;
+    .brand {
+      display: inline-flex; align-items: center; gap: 10px;
+      text-decoration: none; color: var(--ink); font-family: var(--font-display);
+      font-weight: 600; font-size: 20px;
     }
-    .logo span {
-      background: var(--gradient-hero);
-      -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+    .brand-badge {
+      width: 30px; height: 30px; border-radius: 9px;
+      background: var(--clay); color: #fff;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-family: var(--font-sans); font-size: 12px; font-weight: 700;
     }
+    .brand span.accent { color: var(--clay); }
 
     .interview-meta { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-    .meta-chip { background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 100px; padding: 4px 14px; font-size: 12px; color: var(--text-secondary); }
-    .meta-chip.accent { border-color: var(--accent-primary); color: var(--text-primary); background: rgba(99, 102, 241, 0.12); }
-
-    .abandon-btn {
-      background: none; border: 1px solid transparent; color: var(--text-secondary); font-size: 13px;
-      cursor: pointer; transition: color 0.2s, background-color 0.2s; padding: 6px 10px; border-radius: 8px;
-      display: inline-flex; align-items: center; gap: 6px; font-family: inherit;
+    .meta-chip {
+      background: rgba(255, 255, 255, 0.55); border: 1px solid rgba(32, 27, 22, 0.12);
+      border-radius: 9999px; padding: 4px 14px; font-size: 12px; font-weight: 600; color: var(--ink-soft);
     }
-    .abandon-btn:hover { color: #FDA4AF; background: rgba(244, 63, 94, 0.12); }
+    .meta-chip.accent { border-color: rgba(181, 87, 59, 0.35); color: var(--clay); background: rgba(181, 87, 59, 0.10); }
 
-    /* PROGRESS */
-    .progress-section { margin-bottom: 28px; }
-    .progress-info { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-    .progress-label { font-size: 13px; color: var(--text-secondary); }
-    .progress-num { font-family: 'Syne', system-ui, sans-serif; font-weight: 700; font-size: 14px; color: var(--accent-secondary); }
-    .progress-track { height: 5px; background: var(--bg-surface); border-radius: 100px; overflow: hidden; border: 1px solid var(--border-subtle); }
-    .progress-fill { height: 100%; background: var(--gradient-hero); border-radius: 100px; transition: width 0.5s ease; }
-
-    /* TIMER */
-    .timer-row { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; }
-    .timer { font-family: 'Syne', system-ui, sans-serif; font-weight: 700; font-size: 16px; display: inline-flex; align-items: center; gap: 6px; color: var(--text-primary); }
-    .timer.warning { color: var(--status-warning); }
-    .timer.danger { color: var(--status-error); animation: blink 1s infinite; }
+    .timer {
+      font-family: var(--font-display); font-weight: 600; font-size: 15px;
+      display: inline-flex; align-items: center; gap: 6px; color: var(--ink);
+      padding: 4px 12px; border-radius: 9999px; background: rgba(255, 255, 255, 0.5);
+      border: 1px solid rgba(32, 27, 22, 0.1);
+    }
+    .timer.warning { color: #9C6F1E; border-color: rgba(201, 150, 63, 0.5); }
+    .timer.danger { color: #9E2A2B; border-color: rgba(158, 42, 43, 0.5); animation: blink 1s infinite; }
     @keyframes blink { 50% { opacity: 0.55; } }
 
-    .dots { display: flex; gap: 6px; flex-wrap: wrap; }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border-subtle); transition: background-color 0.25s; }
-    .dot.done { background: var(--status-success); }
-    .dot.current { background: var(--accent-secondary); box-shadow: 0 0 8px rgba(34, 211, 238, 0.7); }
+    .abandon-btn {
+      background: rgba(255, 255, 255, 0.45); border: 1px solid rgba(32, 27, 22, 0.14);
+      color: var(--ink); font-size: 13px; font-weight: 600;
+      cursor: pointer; padding: 6px 14px; border-radius: 9999px;
+      display: inline-flex; align-items: center; gap: 6px; font-family: inherit;
+      transition: border-color 0.2s, color 0.2s, background-color 0.2s;
+    }
+    .abandon-btn:hover { color: #9E2A2B; border-color: #9E2A2B; background: rgba(255, 255, 255, 0.8); }
+
+    /* WORKSPACE LAYOUT */
+    .workspace {
+      position: relative; z-index: 10;
+      max-width: 1160px; margin: 0 auto; padding: 28px 24px 64px;
+      display: grid; grid-template-columns: 1.65fr 1fr; gap: 24px; align-items: start;
+    }
+
+    /* PROGRESS */
+    .progress-section { margin-bottom: 20px; padding: 18px 22px; }
+    .progress-info { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .progress-label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: var(--ink-soft); }
+    .progress-num { font-family: var(--font-display); font-weight: 600; font-size: 15px; color: var(--clay); }
+    .progress-track { height: 6px; background: rgba(32, 27, 22, 0.08); border-radius: 9999px; overflow: hidden; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--clay), var(--ochre)); border-radius: 9999px; transition: width 0.5s ease; }
+
+    .dots { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 12px; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: rgba(32, 27, 22, 0.14); transition: background-color 0.25s, transform 0.25s; }
+    .dot.done { background: var(--moss); }
+    .dot.current { background: var(--clay); transform: scale(1.25); }
 
     /* QUESTION CARD */
-    .question-card {
-      background: var(--bg-surface); border: 1px solid var(--border-subtle);
-      border-radius: 20px; padding: 28px; margin-bottom: 20px;
-      position: relative; overflow: hidden;
+    .question-card { padding: 28px; margin-bottom: 20px; }
+    .q-tag { font-size: 11px; font-weight: 700; color: var(--clay); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 10px; }
+    .question-text { font-size: clamp(1.2rem, 2.2vw, 1.45rem); font-weight: 600; line-height: 1.42; color: var(--ink); }
+    .hint-box {
+      background: rgba(201, 150, 63, 0.14); border: 1px solid rgba(201, 150, 63, 0.4);
+      border-radius: 14px; padding: 12px 16px; font-size: 14px; color: var(--ink); display: none; margin-top: 14px;
     }
-    .question-card::before {
-      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
-      background: var(--gradient-hero);
-    }
-
-    .q-tag { font-size: 11px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px; }
-    .question-text { font-size: 20px; font-weight: 700; line-height: 1.5; margin-bottom: 14px; color: var(--text-primary); }
-    .hint-box { background: rgba(34, 211, 238, 0.08); border: 1px solid rgba(34, 211, 238, 0.28); border-radius: 10px; padding: 12px 16px; font-size: 13px; color: var(--accent-secondary); display: none; margin-top: 12px; }
     .hint-box.show { display: block; }
-    .hint-toggle { background: none; border: none; color: var(--text-secondary); font-size: 12px; font-weight: 500; cursor: pointer; margin-top: 8px; transition: color 0.2s; font-family: inherit; padding: 4px 0; }
-    .hint-toggle:hover { color: var(--accent-secondary); }
-
-    /* ANSWER AREA */
-    .answer-section { margin-bottom: 16px; }
-    .answer-label { display: block; font-size: 13px; color: var(--text-primary); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px; }
-    .answer-textarea {
-      width: 100%; min-height: 160px;
-      background: var(--bg-surface); border: 1px solid var(--border-subtle);
-      border-radius: 16px; padding: 16px;
-      color: var(--text-primary); font-family: 'DM Sans', system-ui, sans-serif; font-size: 15px;
-      line-height: 1.6; resize: vertical; transition: border-color 0.2s, box-shadow 0.2s;
+    .hint-toggle {
+      background: none; border: none; color: var(--clay); font-size: 13px; font-weight: 600;
+      cursor: pointer; margin-top: 12px; font-family: inherit; text-decoration: underline; text-underline-offset: 3px;
     }
-    .answer-textarea:focus { outline: none; border-color: var(--accent-hover); box-shadow: 0 0 0 3px rgba(129, 140, 248, 0.24); }
-    .answer-textarea::placeholder { color: rgba(148, 163, 184, 0.65); }
+
+    /* ANSWER EDITOR */
+    .answer-card { padding: 24px 28px; }
+    .answer-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .answer-label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: var(--ink-soft); }
+    .word-count { font-size: 12px; font-weight: 600; color: var(--ink-soft); }
+    .answer-textarea {
+      width: 100%; min-height: 170px;
+      background: rgba(255, 255, 255, 0.65); border: 1px solid rgba(32, 27, 22, 0.14);
+      border-radius: 16px; padding: 16px;
+      color: var(--ink); font-family: var(--font-sans); font-size: 15px; line-height: 1.6;
+      resize: vertical; transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .answer-textarea:focus { outline: none; border-color: var(--clay); box-shadow: 0 0 0 3px rgba(181, 87, 59, 0.15); }
+    .answer-textarea::placeholder { color: rgba(91, 82, 73, 0.65); }
+
+    .shortcut-hint { font-size: 12px; color: var(--ink-soft); margin-top: 8px; }
 
     .answer-error-box {
       display: none; align-items: center; justify-content: space-between; gap: 12px;
-      background: rgba(244, 63, 94, 0.12); border: 1px solid rgba(244, 63, 94, 0.45);
-      color: #FECDD3; border-radius: 12px; padding: 12px 14px; font-size: 13px; margin-bottom: 14px;
+      background: rgba(181, 87, 59, 0.12); border: 1px solid rgba(181, 87, 59, 0.45);
+      color: #7D331E; border-radius: 14px; padding: 12px 14px; font-size: 13px; font-weight: 600; margin-top: 14px;
     }
     .answer-error-box.show { display: flex; }
-
     .retry-btn {
-      background: rgba(244, 63, 94, 0.25); border: 1px solid rgba(244, 63, 94, 0.55);
-      color: #FFFFFF; border-radius: 8px; padding: 5px 12px; font-size: 12px; font-weight: 600; cursor: pointer; flex-shrink: 0;
+      background: var(--clay); color: #fff; border: none; border-radius: 9999px;
+      padding: 5px 14px; font-size: 12px; font-weight: 600; cursor: pointer; flex-shrink: 0;
     }
 
-    .action-row { display: flex; gap: 12px; }
-
+    .action-row { display: flex; gap: 12px; margin-top: 16px; }
     .btn-skip {
-      flex: 1; background: var(--bg-surface); border: 1px solid var(--border-subtle);
-      border-radius: 12px; padding: 14px;
-      color: var(--text-secondary); font-family: 'Syne', system-ui, sans-serif; font-size: 15px; font-weight: 600;
-      cursor: pointer; transition: border-color 0.2s, color 0.2s, background-color 0.2s;
+      flex: 1; background: rgba(255, 255, 255, 0.55); border: 1px solid rgba(32, 27, 22, 0.15);
+      border-radius: 9999px; padding: 13px 18px;
+      color: var(--ink); font-family: var(--font-sans); font-size: 15px; font-weight: 600; cursor: pointer;
     }
-    .btn-skip:hover:not(:disabled) { border-color: var(--status-warning); color: var(--status-warning); background: var(--bg-elevated); }
+    .btn-skip:hover:not(:disabled) { border-color: var(--clay); color: var(--clay); background: #fff; }
     .btn-skip:disabled { opacity: 0.5; cursor: not-allowed; }
 
     .btn-submit-answer {
-      flex: 3; background: var(--accent-primary);
-      border: 1px solid rgba(129, 140, 248, 0.35); color: #FFFFFF; border-radius: 12px; padding: 14px;
-      font-family: 'Syne', system-ui, sans-serif; font-size: 16px; font-weight: 700;
-      cursor: pointer; transition: transform 0.2s, background-color 0.2s, box-shadow 0.2s, opacity 0.2s;
+      flex: 2.5; background: var(--clay); border: none; color: #FFFFFF;
+      border-radius: 9999px; padding: 13px 24px;
+      font-family: var(--font-sans); font-size: 16px; font-weight: 600; cursor: pointer;
+      box-shadow: 0 10px 26px rgba(181, 87, 59, 0.24);
+      transition: transform 0.2s, background-color 0.2s, opacity 0.2s;
     }
-    .btn-submit-answer:hover:not(:disabled) { background: #5558E6; transform: translate3d(0, -1px, 0); box-shadow: var(--glow-primary); }
+    .btn-submit-answer:hover:not(:disabled) { background: var(--clay-deep); transform: translate3d(0, -1px, 0); }
     .btn-submit-answer:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
 
     /* FEEDBACK CARD */
-    .feedback-card {
-      background: var(--bg-surface); border: 1px solid var(--border-subtle);
-      border-radius: 20px; padding: 28px; margin-bottom: 20px; display: none;
-    }
+    .feedback-card { padding: 28px; display: none; }
     .feedback-card.show { display: block; }
-
-    .feedback-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; gap: 12px; }
-    .feedback-title { font-size: 17px; font-weight: 700; color: var(--text-primary); }
-    .feedback-text { font-size: 14px; line-height: 1.7; color: #C7D2FE; margin-bottom: 16px; }
+    .feedback-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; gap: 12px; }
+    .feedback-title { font-size: 22px; font-weight: 600; }
+    .feedback-text { font-size: 15px; line-height: 1.7; color: var(--ink); margin-bottom: 18px; }
     .feedback-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .feedback-col { background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 14px; }
-    .feedback-col-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-secondary); margin-bottom: 8px; }
+    .feedback-col { background: rgba(255, 255, 255, 0.55); border: 1px solid rgba(32, 27, 22, 0.08); border-radius: 16px; padding: 16px; }
+    .feedback-col-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 8px; }
     .feedback-col ul { list-style: none; }
-    .feedback-col li { font-size: 13px; color: var(--text-primary); padding: 3px 0; }
-    .feedback-col li::before { content: '• '; }
+    .feedback-col li { font-size: 14px; color: var(--ink); padding: 3px 0; }
+    .feedback-col li::before { content: '• '; color: var(--clay); font-weight: 700; }
 
     .btn-next {
-      width: 100%; background: var(--accent-primary);
-      border: 1px solid rgba(129, 140, 248, 0.35); color: #FFFFFF; padding: 14px; border-radius: 12px;
-      font-family: 'Syne', system-ui, sans-serif; font-weight: 700; font-size: 16px;
-      cursor: pointer; transition: transform 0.2s, background-color 0.2s, box-shadow 0.2s; margin-top: 16px;
+      width: 100%; background: var(--clay); border: none; color: #FFFFFF;
+      padding: 14px; border-radius: 9999px; font-family: var(--font-sans); font-weight: 600; font-size: 16px;
+      cursor: pointer; margin-top: 20px; box-shadow: 0 10px 26px rgba(181, 87, 59, 0.24);
     }
-    .btn-next:hover { background: #5558E6; transform: translate3d(0, -1px, 0); box-shadow: var(--glow-primary); }
+    .btn-next:hover { background: var(--clay-deep); }
 
-    /* CAMERA SIDEBAR */
-    .camera-aside {
-      width: 280px; padding: 24px; border-left: 1px solid var(--border-subtle);
-      background: var(--bg-surface);
-      position: sticky; top: 0; height: 100vh;
-      display: flex; flex-direction: column; gap: 16px; flex-shrink: 0;
-    }
-
+    /* RIGHT STICKY COACH ASIDE */
+    .coach-aside { position: sticky; top: 86px; display: flex; flex-direction: column; gap: 16px; }
+    .camera-card { padding: 18px; display: none; }
     .camera-box {
-      background: #000; border-radius: 16px; overflow: hidden;
-      border: 1px solid var(--border-subtle);
+      background: #201B16; border-radius: 16px; overflow: hidden;
       position: relative; aspect-ratio: 4/3; width: 100%;
     }
     .camera-box video { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .camera-label { position: absolute; bottom: 10px; left: 10px; background: rgba(9, 13, 22, 0.78); color: var(--text-primary); font-size: 11px; padding: 3px 8px; border-radius: 100px; }
-    .camera-indicator { position: absolute; top: 10px; right: 10px; width: 8px; height: 8px; border-radius: 50%; background: var(--status-success); }
+    .camera-label {
+      position: absolute; bottom: 10px; left: 10px; background: rgba(32, 27, 22, 0.78);
+      color: var(--paper); font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 9999px;
+    }
 
-    .tips-card { background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 16px; flex: 1; }
-    .tips-title { font-size: 13px; font-weight: 700; margin-bottom: 12px; color: var(--text-primary); }
-    .tip { font-size: 12px; color: var(--text-secondary); padding: 6px 0; border-bottom: 1px solid var(--border-subtle); line-height: 1.5; }
-    .tip:last-child { border-bottom: none; }
+    .tips-card { padding: 22px; }
+    .tips-title { font-size: 16px; font-weight: 600; margin-bottom: 12px; }
+    .tip { font-size: 13.5px; color: var(--ink-soft); padding: 8px 0; border-bottom: 1px solid rgba(32, 27, 22, 0.08); line-height: 1.5; }
+    .tip:last-child { border-bottom: none; padding-bottom: 0; }
 
-    /* RESULTS PAGE */
-    .results-section { text-align: center; padding: 32px 0; }
-    .result-score-ring { width: 140px; height: 140px; margin: 0 auto 24px; position: relative; }
+    /* RESULTS AREA */
+    .results-section { padding: 32px; text-align: center; }
+    .result-score-ring { width: 140px; height: 140px; margin: 0 auto 22px; position: relative; }
     .result-score-ring svg { transform: rotate(-90deg); display: block; }
     .score-text { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-    .score-text .num { font-family: 'Syne', system-ui, sans-serif; font-weight: 800; font-size: 32px; }
-    .score-text .pct { font-size: 14px; color: var(--text-secondary); }
+    .score-text .num { font-family: var(--font-display); font-weight: 600; font-size: 32px; }
+    .score-text .pct { font-size: 13px; color: var(--ink-soft); }
 
-    .result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 28px 0; text-align: left; }
-    .result-box { background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 16px; }
-    .result-box h4 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-secondary); margin-bottom: 10px; }
+    .overall-feedback {
+      background: rgba(255, 255, 255, 0.55); border: 1px solid rgba(32, 27, 22, 0.1);
+      border-radius: 16px; padding: 20px; margin-bottom: 18px; text-align: left;
+    }
+    .overall-feedback h4 { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: var(--clay); margin-bottom: 8px; }
+    .overall-feedback p { font-size: 15px; color: var(--ink); line-height: 1.65; }
+
+    .result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 20px 0 26px; text-align: left; }
+    .result-box { background: rgba(255, 255, 255, 0.55); border: 1px solid rgba(32, 27, 22, 0.1); border-radius: 16px; padding: 18px; }
+    .result-box h4 { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 10px; }
     .result-box ul { list-style: none; }
-    .result-box li { font-size: 13px; padding: 4px 0; color: var(--text-primary); }
-    .result-box li::before { content: '• '; color: var(--accent-secondary); }
-
-    .overall-feedback { background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 20px; margin-bottom: 24px; text-align: left; }
-    .overall-feedback h4 { font-size: 13px; font-weight: 700; margin-bottom: 10px; color: var(--accent-secondary); }
-    .overall-feedback p { font-size: 14px; color: var(--text-secondary); line-height: 1.7; }
+    .result-box li { font-size: 14px; padding: 4px 0; color: var(--ink); }
+    .result-box li::before { content: '• '; color: var(--clay); font-weight: 700; }
 
     .btn-dashboard {
       display: inline-flex; align-items: center; gap: 8px;
-      background: var(--accent-primary); border: 1px solid rgba(129, 140, 248, 0.35); color: #FFFFFF;
-      padding: 14px 32px; border-radius: 12px;
-      font-family: 'Syne', system-ui, sans-serif; font-weight: 700; font-size: 16px;
-      cursor: pointer; transition: transform 0.2s, background-color 0.2s, box-shadow 0.2s;
+      background: var(--clay); border: none; color: #FFFFFF;
+      padding: 13px 28px; border-radius: 9999px;
+      font-family: var(--font-sans); font-weight: 600; font-size: 15px; cursor: pointer;
+      box-shadow: 0 10px 26px rgba(181, 87, 59, 0.24);
     }
-    .btn-dashboard:hover { background: #5558E6; transform: translate3d(0, -2px, 0); box-shadow: var(--glow-primary); }
+    .btn-dashboard:hover { background: var(--clay-deep); }
 
+    /* LOADING OVERLAY */
     .loading-overlay {
-      position: fixed; inset: 0; background: rgba(9, 13, 22, 0.9); backdrop-filter: blur(10px);
+      position: fixed; inset: 0; background: rgba(244, 239, 230, 0.85); backdrop-filter: blur(10px);
       z-index: 500; display: none; flex-direction: column; align-items: center; justify-content: center;
-      gap: 16px; padding: 20px; text-align: center;
+      gap: 14px; padding: 20px; text-align: center;
     }
     .loading-overlay.show { display: flex; }
-    .spinner-large { width: 52px; height: 52px; border: 4px solid var(--border-subtle); border-top-color: var(--accent-primary); border-radius: 50%; animation: spin 0.8s linear infinite; }
+    .spinner-large { width: 48px; height: 48px; border: 4px solid rgba(32, 27, 22, 0.14); border-top-color: var(--clay); border-radius: 50%; animation: spin 0.8s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
-    .loading-text { font-family: 'Syne', system-ui, sans-serif; font-size: 18px; font-weight: 700; color: var(--text-primary); }
-    .loading-sub { color: var(--text-secondary); font-size: 14px; }
+    .loading-text { font-family: var(--font-display); font-size: 20px; font-weight: 600; color: var(--ink); }
+    .loading-sub { color: var(--ink-soft); font-size: 14px; }
 
-    @media (max-width: 900px) {
-      .camera-aside { display: none !important; }
+    @media (max-width: 960px) {
+      .workspace { grid-template-columns: 1fr; }
+      .coach-aside { position: static; }
     }
     @media (max-width: 600px) {
-      .interview-panel { padding: 0 16px 32px; }
-      .question-card { padding: 20px; }
-      .question-text { font-size: 17px; }
+      .workspace { padding: 20px 16px 48px; }
+      .question-card, .answer-card, .feedback-card, .results-section { padding: 20px; }
       .feedback-cols, .result-grid { grid-template-columns: 1fr; }
       .action-row { flex-direction: column; }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .timer.danger { animation: none !important; }
-      .progress-fill, .btn-submit-answer, .btn-next, .btn-dashboard { transition: none !important; }
     }
   </style>
 </head>
 <body>
+  <div class="bg-blobs" aria-hidden="true">
+    <div class="blob blob-clay"></div>
+    <div class="blob blob-ochre"></div>
+  </div>
 
-<!-- LOADING OVERLAY -->
-<div class="loading-overlay" id="loadingOverlay" role="status" aria-live="polite">
-  <div class="spinner-large" aria-hidden="true"></div>
-  <div class="loading-text" id="loadingText">Evaluating your answer...</div>
-  <div class="loading-sub" id="loadingSub">AI is reviewing your response</div>
-</div>
+  <!-- LOADING OVERLAY -->
+  <div class="loading-overlay" id="loadingOverlay" role="status" aria-live="polite">
+    <div class="spinner-large" aria-hidden="true"></div>
+    <div class="loading-text" id="loadingText">Evaluating your answer...</div>
+    <div class="loading-sub" id="loadingSub">AI is reviewing your response</div>
+  </div>
 
-<div class="layout">
-  <!-- MAIN INTERVIEW PANEL -->
-  <main class="interview-panel">
-    <header class="header-bar">
-      <a href="dashboard.html" class="logo">intelliq<span>AI</span></a>
+  <!-- TOP GLASS HEADER -->
+  <header class="header-bar">
+    <div class="header-inner">
+      <a href="/pages/dashboard.html" class="brand">
+        <span class="brand-badge" aria-hidden="true">iQ</span>
+        <span>intelliq<span class="accent">AI</span></span>
+      </a>
+
       <div class="interview-meta">
         <span class="meta-chip accent" id="domainChip">—</span>
         <span class="meta-chip" id="diffChip">—</span>
-      </div>
-      <button type="button" class="abandon-btn" id="abandonBtn" aria-label="Exit interview">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <line x1="18" y1="6" x2="6" y2="18"></line>
-          <line x1="6" y1="6" x2="18" y2="18"></line>
-        </svg>
-        <span>Exit</span>
-      </button>
-    </header>
-
-    <!-- PROGRESS -->
-    <section class="progress-section" aria-label="Interview progress">
-      <div class="progress-info">
-        <span class="progress-label">Question Progress</span>
-        <span class="progress-num" id="progressText">1 / 5</span>
-      </div>
-      <div class="progress-track">
-        <div class="progress-fill" id="progressFill" style="width:20%"></div>
-      </div>
-      <div class="timer-row">
-        <div class="dots" id="dotsRow" aria-hidden="true"></div>
         <div class="timer" id="timer">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="10"></circle>
-            <polyline points="12 6 12 12 16 14"></polyline>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
           </svg>
           <span id="timerText">00:00</span>
         </div>
       </div>
-    </section>
 
-    <!-- QUESTION AREA -->
-    <div id="questionArea">
-      <div class="question-card" id="questionCard">
-        <div class="q-tag" id="qTag">Question 1</div>
-        <h1 class="question-text" id="questionText">Loading question...</h1>
-        <div class="hint-box" id="hintBox"></div>
-        <button type="button" class="hint-toggle" id="hintToggle" style="display:none">Show hint</button>
-      </div>
-
-      <div class="answer-section">
-        <label class="answer-label" for="answerTextarea">Your Answer</label>
-        <textarea class="answer-textarea" id="answerTextarea" placeholder="Type your answer here... Structure your thoughts clearly."></textarea>
-      </div>
-
-      <div class="answer-error-box" id="answerErrorBox" role="alert"></div>
-
-      <div class="action-row">
-        <button type="button" class="btn-skip" id="skipBtn">Skip &rarr;</button>
-        <button type="button" class="btn-submit-answer" id="submitBtn">Submit Answer</button>
-      </div>
+      <button type="button" class="abandon-btn" id="abandonBtn" aria-label="Exit interview">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+        <span>Exit</span>
+      </button>
     </div>
+  </header>
 
-    <!-- FEEDBACK AREA -->
-    <div class="feedback-card" id="feedbackCard">
-      <div class="feedback-header">
-        <h2 class="feedback-title">Feedback</h2>
-        <div id="feedbackScore"></div>
-      </div>
-      <div class="feedback-text" id="feedbackText"></div>
-      <div class="feedback-cols" id="feedbackCols"></div>
-      <button type="button" class="btn-next" id="nextBtn">Next Question &rarr;</button>
-    </div>
+  <main class="workspace">
+    <!-- MAIN INTERVIEW COLUMN -->
+    <div>
+      <!-- PROGRESS -->
+      <section class="glass-panel progress-section" aria-label="Interview progress">
+        <div class="progress-info">
+          <span class="progress-label">Question Progress</span>
+          <span class="progress-num" id="progressText">1 / 5</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill" style="width:20%"></div>
+        </div>
+        <div class="dots" id="dotsRow" aria-hidden="true"></div>
+      </section>
 
-    <!-- RESULTS AREA -->
-    <div id="resultsArea" style="display:none">
-      <div class="results-section">
-        <div style="margin-bottom:8px;font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--text-secondary)">Interview Complete</div>
-        <h2 style="font-size:32px;margin-bottom:28px">Here's how you did</h2>
-
-        <div class="result-score-ring">
-          <svg viewBox="0 0 120 120" width="140" height="140" aria-hidden="true">
-            <circle cx="60" cy="60" r="50" fill="none" stroke="#111827" stroke-width="12"/>
-            <circle cx="60" cy="60" r="50" fill="none" stroke="url(#grad)" stroke-width="12"
-              stroke-dasharray="314" stroke-dashoffset="314" id="scoreRingCircle"
-              stroke-linecap="round"/>
-            <defs>
-              <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stop-color="#6366F1"/>
-                <stop offset="100%" stop-color="#22D3EE"/>
-              </linearGradient>
-            </defs>
-          </svg>
-          <div class="score-text">
-            <div class="num" id="finalScoreNum">—</div>
-            <div class="pct">Score</div>
-          </div>
+      <!-- QUESTION & ANSWER -->
+      <div id="questionArea">
+        <div class="glass-panel question-card" id="questionCard">
+          <div class="q-tag" id="qTag">Question 1</div>
+          <h1 class="question-text" id="questionText">Loading question...</h1>
+          <div class="hint-box" id="hintBox"></div>
+          <button type="button" class="hint-toggle" id="hintToggle" style="display:none">Show hint</button>
         </div>
 
-        <div class="overall-feedback" id="overallFeedback"></div>
-        <div class="result-grid" id="resultGrid"></div>
+        <div class="glass-panel answer-card">
+          <div class="answer-top">
+            <label class="answer-label" for="answerTextarea">Your Answer</label>
+            <span class="word-count" id="wordCountLabel">0 words</span>
+          </div>
+          <textarea class="answer-textarea" id="answerTextarea" placeholder="Structure your explanation clearly: define the approach, mention trade-offs, and walk through edge cases..."></textarea>
+          <p class="shortcut-hint">Tip: Press Ctrl + Enter (or Cmd + Enter) to submit.</p>
 
-        <button type="button" class="btn-dashboard" onclick="window.location.href='dashboard.html'">
-          &larr; Back to Dashboard
-        </button>
+          <div class="answer-error-box" id="answerErrorBox" role="alert"></div>
+
+          <div class="action-row">
+            <button type="button" class="btn-skip" id="skipBtn">Skip &rarr;</button>
+            <button type="button" class="btn-submit-answer" id="submitBtn">Submit Answer</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- FEEDBACK CARD -->
+      <div class="glass-panel feedback-card" id="feedbackCard">
+        <div class="feedback-header">
+          <h2 class="feedback-title">AI Evaluation</h2>
+          <div id="feedbackScore"></div>
+        </div>
+        <div class="feedback-text" id="feedbackText"></div>
+        <div class="feedback-cols" id="feedbackCols"></div>
+        <button type="button" class="btn-next" id="nextBtn">Next Question &rarr;</button>
+      </div>
+
+      <!-- RESULTS SUMMARY -->
+      <div id="resultsArea" style="display:none">
+        <div class="glass-panel results-section">
+          <div style="margin-bottom:6px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;color:var(--clay)">Interview Complete</div>
+          <h2 style="font-size:32px;margin-bottom:24px">Here's how you did</h2>
+
+          <div class="result-score-ring">
+            <svg viewBox="0 0 120 120" width="140" height="140" aria-hidden="true">
+              <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(32,27,22,0.10)" stroke-width="12"/>
+              <circle cx="60" cy="60" r="50" fill="none" stroke="#B5573B" stroke-width="12"
+                stroke-dasharray="314" stroke-dashoffset="314" id="scoreRingCircle"
+                stroke-linecap="round"/>
+            </svg>
+            <div class="score-text">
+              <div class="num" id="finalScoreNum">—</div>
+              <div class="pct">Overall</div>
+            </div>
+          </div>
+
+          <div class="overall-feedback" id="overallFeedback"></div>
+          <div class="result-grid" id="resultGrid"></div>
+
+          <button type="button" class="btn-dashboard" onclick="window.location.href='/pages/dashboard.html'">
+            &larr; Back to Dashboard
+          </button>
+        </div>
       </div>
     </div>
+
+    <!-- RIGHT STICKY COACH / WEBCAM ASIDE -->
+    <aside class="coach-aside" aria-label="Session coach and webcam preview">
+      <div class="glass-panel camera-card" id="cameraBoxWrap">
+        <div style="font-family:var(--font-display);font-weight:600;font-size:15px;margin-bottom:10px">Webcam Practice</div>
+        <div class="camera-box">
+          <video id="cameraFeed" width="280" height="210" autoplay muted playsinline></video>
+          <div class="camera-label">Local Only</div>
+        </div>
+      </div>
+
+      <div class="glass-panel tips-card">
+        <h2 class="tips-title">Session Guide</h2>
+        <div class="tip">Lead with a crisp high-level summary before diving into details.</div>
+        <div class="tip">Use the STAR method (Situation, Task, Action, Result) for behavioral scenarios.</div>
+        <div class="tip">Call out time/space complexity or architectural trade-offs explicitly.</div>
+        <div class="tip">Mention edge cases, failure modes, and validation boundaries.</div>
+      </div>
+    </aside>
   </main>
 
-  <!-- CAMERA ASIDE -->
-  <aside class="camera-aside" id="cameraAside" style="display:none" aria-label="Webcam preview and interview tips">
-    <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:14px;margin-top:8px">Live View</div>
-    <div class="camera-box">
-      <video id="cameraFeed" width="280" height="210" autoplay muted playsinline></video>
-      <div class="camera-indicator" aria-hidden="true"></div>
-      <div class="camera-label">You</div>
-    </div>
-
-    <div class="tips-card">
-      <div class="tips-title">Interview Tips</div>
-      <div class="tip">Structure answers with STAR method when possible</div>
-      <div class="tip">Take a moment to think before answering</div>
-      <div class="tip">Explain your thought process clearly</div>
-      <div class="tip">Mention edge cases in technical problems</div>
-      <div class="tip">Ask clarifying questions if needed</div>
-    </div>
-  </aside>
-</div>
-
-<script src="./api.js"></script>
-<script type="module">
-  if (!Auth.isLoggedIn()) {
-    window.location.href = '/';
-  } else {
-    const { initInterviewEngine } = await import('./js/interview-engine.js');
-    initInterviewEngine();
-  }
-</script>
+  <script src="./api.js"></script>
+  <script type="module">
+    if (!Auth.isLoggedIn()) {
+      window.location.href = '/';
+    } else {
+      const { initInterviewEngine } = await import('./js/interview-engine.js');
+      initInterviewEngine();
+    }
+  </script>
 </body>
 </html>

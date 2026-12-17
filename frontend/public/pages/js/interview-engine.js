@@ -62,6 +62,22 @@ function bindControls() {
   document.getElementById('skipBtn')?.addEventListener('click', () => submitAnswer(true));
   document.getElementById('submitBtn')?.addEventListener('click', () => submitAnswer(false));
   document.getElementById('nextBtn')?.addEventListener('click', nextQuestion);
+
+  const textarea = document.getElementById('answerTextarea');
+  const wordCountEl = document.getElementById('wordCountLabel');
+  textarea?.addEventListener('input', () => {
+    if (wordCountEl) {
+      const words = textarea.value.trim() ? textarea.value.trim().split(/\s+/).length : 0;
+      wordCountEl.textContent = `${words} ${words === 1 ? 'word' : 'words'}`;
+    }
+  });
+  textarea?.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+      e.preventDefault();
+      submitAnswer(false);
+    }
+  });
+
   window.addEventListener('beforeunload', () => {
     if (cameraModule) cameraModule.stopCameraPractice();
   });
@@ -99,6 +115,8 @@ function showQuestion(question, h, questionNumber, total) {
 
   const textarea = document.getElementById('answerTextarea');
   textarea.value = '';
+  const wordCountEl = document.getElementById('wordCountLabel');
+  if (wordCountEl) wordCountEl.textContent = '0 words';
   clearAnswerError();
 
   hint = h || '';
@@ -288,7 +306,7 @@ function showFeedback(feedback) {
 
   const scoreEl = document.getElementById('feedbackScore');
   scoreEl.innerHTML = `<span style="color:${color}">${escapeHtml(score)}/10</span>`;
-  scoreEl.style.cssText = `background:${color}22;border:1px solid ${color}44;padding:6px 16px;border-radius:100px;font-family:'Syne',sans-serif;font-weight:800;font-size:18px`;
+  scoreEl.style.cssText = `background:${color}1F;border:1px solid ${color}44;padding:6px 16px;border-radius:9999px;font-family:var(--font-display);font-weight:600;font-size:18px`;
 
   document.getElementById('feedbackText').textContent =
     feedback.feedback || 'No feedback provided.';

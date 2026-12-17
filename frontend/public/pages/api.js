@@ -183,10 +183,10 @@ async function apiRequest(endpoint, options = {}) {
 // Accessible toast notifications using inline SVG icons (no missing glyphs)
 function showToast(message, type = 'info') {
   const palette = {
-    success: { bg: '#064E3B', border: '#10B981', icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>' },
-    error: { bg: '#4C0519', border: '#F43F5E', icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F43F5E" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>' },
-    warning: { bg: '#451A03', border: '#F59E0B', icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>' },
-    info: { bg: '#111827', border: '#6366F1', icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#22D3EE" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>' }
+    success: { bg: '#5F6E4F', border: '#4A573D', icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F4EFE6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>' },
+    error: { bg: '#B5573B', border: '#96442C', icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F4EFE6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>' },
+    warning: { bg: '#C9963F', border: '#A3772C', icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#201B16" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>', text: '#201B16' },
+    info: { bg: '#34415A', border: '#273145', icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F4EFE6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>' }
   };
 
   const config = palette[type] || palette.info;
@@ -195,11 +195,11 @@ function showToast(message, type = 'info') {
   toast.setAttribute('aria-live', 'polite');
   toast.style.cssText = `
     position: fixed; top: 20px; right: 20px; z-index: 9999;
-    background: ${config.bg}; color: #F8FAFC;
+    background: ${config.bg}; color: ${config.text || '#F4EFE6'};
     border: 1px solid ${config.border};
-    padding: 12px 18px; border-radius: 10px;
-    font-family: 'DM Sans', system-ui, -apple-system, sans-serif; font-size: 14px; font-weight: 500;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+    padding: 12px 18px; border-radius: 14px;
+    font-family: 'Source Sans 3', system-ui, -apple-system, sans-serif; font-size: 14px; font-weight: 600;
+    box-shadow: 0 14px 36px rgba(60, 40, 20, 0.22);
     animation: ipSlideIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
     max-width: min(340px, calc(100vw - 32px));
     display: flex; align-items: center; gap: 10px;
@@ -238,12 +238,12 @@ function formatDate(dateStr) {
   });
 }
 
-// Score color
+// Score color (warm ceramic palette)
 function getScoreColor(score) {
-  if (score >= 80) return '#10B981';
-  if (score >= 60) return '#F59E0B';
-  if (score >= 40) return '#FB923C';
-  return '#F43F5E';
+  if (score >= 80) return '#5F6E4F';
+  if (score >= 60) return '#A3772C';
+  if (score >= 40) return '#B5573B';
+  return '#9E2A2B';
 }
 
 function getScoreLabel(score) {
