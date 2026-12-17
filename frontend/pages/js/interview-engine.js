@@ -1,0 +1,418 @@
+// Lazy-loaded AI Interview Engine module
+
+let interview = null;
+let questionStartTime = Date.now();
+let timerInterval = null;
+let elapsed = 0;
+let hint = '';
+let hintShown = false;
+let isLastQuestion = false;
+let activeAbortController = null;
+let isSubmitting = false;
+let cameraModule = null;
+
+export async function initInterviewEngine() {
+  const raw = sessionStorage.getItem('activeInterview');
+  if (!raw) {
+    showToast('No active interview found', 'error');
+    setTimeout(() => {
+      window.location.href = 'dashboard.html';
+    }, 1400);
+    return;
+  }
+
+  try {
+    interview = JSON.parse(raw);
+  } catch {
+    showToast('Invalid interview session data', 'error');
+    setTimeout(() => {
+      window.location.href = 'dashboard.html';
+    }, 1400);
+    return;
+  }
+
+  document.getElementById('domainChip').textContent = interview.domain;
+  document.getElementById('diffChip').textContent = interview.difficulty;
+
+  renderDots();
+  showQuestion(
+    interview.question,
+    interview.hint,
+    interview.questionNumber,
+    interview.totalQuestions
+  );
+
+  // Lazy-load WebRTC camera module only when camera practice is enabled
+  if (interview.cameraEnabled) {
+    try {
+      cameraModule = await import('./camera-practice.js');
+      await cameraModule.startCameraPractice();
+    } catch (err) {
+      console.warn('Camera module failed to load:', err);
+    }
+  }
+
+  bindControls();
+  startTimer();
+}
+
+function bindControls() {
+  document.getElementById('abandonBtn')?.addEventListener('click', abandonInterview);
+  document.getElementById('hintToggle')?.addEventListener('click', toggleHint);
+  document.getElementById('skipBtn')?.addEventListener('click', () => submitAnswer(true));
+  document.getElementById('submitBtn')?.addEventListener('click', () => submitAnswer(false));
+  document.getElementById('nextBtn')?.addEventListener('click', nextQuestion);
+  window.addEventListener('beforeunload', () => {
+    if (cameraModule) cameraModule.stopCameraPractice();
+  });
+}
+
+function renderDots() {
+  const dots = document.getElementById('dotsRow');
+  if (!dots) return;
+  const frag = document.createDocumentFragment();
+  for (let i = 0; i < interview.totalQuestions; i++) {
+    const dot = document.createElement('div');
+    dot.className = `dot ${i === 0 ? 'current' : ''}`;
+    dot.id = `dot-${i}`;
+    frag.appendChild(dot);
+  }
+  dots.innerHTML = '';
+  dots.appendChild(frag);
+}
+
+function updateDots(currentIdx) {
+  for (let i = 0; i < interview.totalQuestions; i++) {
+    const dot = document.getElementById(`dot-${i}`);
+    if (!dot) continue;
+    dot.className = 'dot';
+    if (i < currentIdx) dot.classList.add('done');
+    else if (i === currentIdx) dot.classList.add('current');
+  }
+}
+
+function showQuestion(question, h, questionNumber, total) {
+  document.getElementById('qTag').textContent = `Question ${questionNumber}`;
+  document.getElementById('questionText').textContent = question;
+  document.getElementById('progressText').textContent = `${questionNumber} / ${total}`;
+  document.getElementById('progressFill').style.width = `${(questionNumber / total) * 100}%`;
+
+  const textarea = document.getElementById('answerTextarea');
+  textarea.value = '';
+  clearAnswerError();
+
+  hint = h || '';
+  hintShown = false;
+  const hintBox = document.getElementById('hintBox');
+  const hintToggle = document.getElementById('hintToggle');
+  hintBox.classList.remove('show');
+
+  if (hint) {
+    hintToggle.style.display = 'inline-flex';
+    hintToggle.textContent = 'Show hint';
+  } else {
+    hintToggle.style.display = 'none';
+  }
+
+  hideFeedback();
+  showQuestionArea();
+  resetTimer();
+  updateDots(questionNumber - 1);
+  textarea.focus();
+}
+
+function toggleHint() {
+  hintShown = !hintShown;
+  const hintBox = document.getElementById('hintBox');
+  const hintToggle = document.getElementById('hintToggle');
+  if (hintShown) {
+    hintBox.textContent = `Hint: ${hint}`;
+    hintBox.classList.add('show');
+    hintToggle.textContent = 'Hide hint';
+  } else {
+    hintBox.classList.remove('show');
+    hintToggle.textContent = 'Show hint';
+  }
+}
+
+function startTimer() {
+  clearInterval(timerInterval);
+  timerInterval = setInterval(() => {
+    elapsed++;
+    const m = Math.floor(elapsed / 60);
+    const s = elapsed % 60;
+    const timer = document.getElementById('timerText');
+    const timerWrap = document.getElementById('timer');
+    if (timer) {
+      timer.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+    if (timerWrap) {
+      timerWrap.className = 'timer';
+      if (elapsed > 180) timerWrap.classList.add('danger');
+      else if (elapsed > 120) timerWrap.classList.add('warning');
+    }
+  }, 1000);
+}
+
+function resetTimer() {
+  elapsed = 0;
+  questionStartTime = Date.now();
+  const timer = document.getElementById('timerText');
+  const timerWrap = document.getElementById('timer');
+  if (timer) timer.textContent = '00:00';
+  if (timerWrap) timerWrap.className = 'timer';
+}
+
+function showLoadingOverlay(
+  text = 'Evaluating your answer...',
+  sub = 'AI is reviewing your response'
+) {
+  document.getElementById('loadingText').textContent = text;
+  document.getElementById('loadingSub').textContent = sub;
+  document.getElementById('loadingOverlay').classList.add('show');
+}
+
+function hideLoadingOverlay() {
+  document.getElementById('loadingOverlay').classList.remove('show');
+}
+
+function showQuestionArea() {
+  document.getElementById('questionArea').style.display = 'block';
+  document.getElementById('feedbackCard').classList.remove('show');
+}
+
+function hideFeedback() {
+  document.getElementById('feedbackCard').classList.remove('show');
+}
+
+function showAnswerError(message, skip) {
+  const box = document.getElementById('answerErrorBox');
+  if (!box) return;
+  box.innerHTML = '';
+
+  const span = document.createElement('span');
+  span.textContent = message;
+  box.appendChild(span);
+
+  const retryBtn = document.createElement('button');
+  retryBtn.type = 'button';
+  retryBtn.className = 'retry-btn';
+  retryBtn.textContent = 'Retry';
+  retryBtn.addEventListener('click', () => submitAnswer(skip));
+  box.appendChild(retryBtn);
+
+  box.classList.add('show');
+}
+
+function clearAnswerError() {
+  const box = document.getElementById('answerErrorBox');
+  if (!box) return;
+  box.innerHTML = '';
+  box.classList.remove('show');
+}
+
+async function submitAnswer(skip = false) {
+  if (isSubmitting) return;
+
+  const answer = document.getElementById('answerTextarea').value.trim();
+  clearAnswerError();
+
+  if (!skip && !answer) {
+    showToast('Please type an answer or use Skip', 'warning');
+    return;
+  }
+
+  isSubmitting = true;
+  if (activeAbortController) activeAbortController.abort();
+  activeAbortController = new AbortController();
+
+  const timeSpent = Math.floor((Date.now() - questionStartTime) / 1000);
+  clearInterval(timerInterval);
+
+  const submitBtn = document.getElementById('submitBtn');
+  const skipBtn = document.getElementById('skipBtn');
+  submitBtn.disabled = true;
+  if (skipBtn) skipBtn.disabled = true;
+
+  showLoadingOverlay(
+    skip ? 'Skipping question...' : 'Evaluating your answer...',
+    'AI is reviewing your response'
+  );
+
+  try {
+    const data = await apiRequest(`/interviews/${interview.id}/answer`, {
+      method: 'POST',
+      body: JSON.stringify({ answer: skip ? '' : answer, timeSpent }),
+      timeoutMs: 45000,
+      signal: activeAbortController.signal,
+      onSlowRequest: () => {
+        document.getElementById('loadingSub').textContent =
+          'Still waiting for AI evaluation — hang tight...';
+      }
+    });
+
+    hideLoadingOverlay();
+    submitBtn.disabled = false;
+    if (skipBtn) skipBtn.disabled = false;
+    isSubmitting = false;
+
+    if (data.completed) {
+      showResults(data.interview);
+    } else {
+      isLastQuestion =
+        data.nextQuestion.questionNumber === data.nextQuestion.totalQuestions;
+      showFeedback(data.feedback);
+      interview.question = data.nextQuestion.question;
+      interview.hint = data.nextQuestion.hint;
+      interview.questionNumber = data.nextQuestion.questionNumber;
+      interview.totalQuestions = data.nextQuestion.totalQuestions;
+    }
+  } catch (error) {
+    hideLoadingOverlay();
+    submitBtn.disabled = false;
+    if (skipBtn) skipBtn.disabled = false;
+    isSubmitting = false;
+    startTimer();
+    if (error.name === 'AbortError' && !error.isTimeout) return;
+    showAnswerError(error.message, skip);
+    showToast(error.message, 'error');
+  }
+}
+
+function showFeedback(feedback) {
+  document.getElementById('questionArea').style.display = 'none';
+
+  const feedbackCard = document.getElementById('feedbackCard');
+  const score = feedback.score || 0;
+  const color = getScoreColor(score * 10);
+
+  const scoreEl = document.getElementById('feedbackScore');
+  scoreEl.innerHTML = `<span style="color:${color}">${escapeHtml(score)}/10</span>`;
+  scoreEl.style.cssText = `background:${color}22;border:1px solid ${color}44;padding:6px 16px;border-radius:100px;font-family:'Syne',sans-serif;font-weight:800;font-size:18px`;
+
+  document.getElementById('feedbackText').textContent =
+    feedback.feedback || 'No feedback provided.';
+
+  const cols = document.getElementById('feedbackCols');
+  const strengths = feedback.strengths || [];
+  const improvements = feedback.improvements || [];
+  cols.innerHTML =
+    strengths.length || improvements.length
+      ? `
+      ${
+        strengths.length
+          ? `<div class="feedback-col">
+        <div class="feedback-col-title" style="color:var(--success)">Strengths</div>
+        <ul>${strengths.map((s) => `<li>${escapeHtml(s)}</li>`).join('')}</ul>
+      </div>`
+          : ''
+      }
+      ${
+        improvements.length
+          ? `<div class="feedback-col">
+        <div class="feedback-col-title" style="color:var(--warning)">Improve On</div>
+        <ul>${improvements.map((i) => `<li>${escapeHtml(i)}</li>`).join('')}</ul>
+      </div>`
+          : ''
+      }
+    `
+      : '';
+
+  const nextBtn = document.getElementById('nextBtn');
+  nextBtn.textContent = isLastQuestion ? 'Final Question →' : 'Next Question →';
+
+  feedbackCard.classList.add('show');
+  startTimer();
+}
+
+function nextQuestion() {
+  showQuestion(
+    interview.question,
+    interview.hint,
+    interview.questionNumber,
+    interview.totalQuestions
+  );
+}
+
+function showResults(finalInterview) {
+  clearInterval(timerInterval);
+  if (cameraModule) cameraModule.stopCameraPractice();
+
+  document.getElementById('questionArea').style.display = 'none';
+  document.getElementById('feedbackCard').classList.remove('show');
+  document.getElementById('resultsArea').style.display = 'block';
+
+  const score = finalInterview.overallScore;
+  const color = getScoreColor(score);
+
+  const numEl = document.getElementById('finalScoreNum');
+  numEl.textContent = `${score}%`;
+  numEl.style.color = color;
+
+  const circle = document.getElementById('scoreRingCircle');
+  const circumference = 314;
+  const offset = circumference - (score / 100) * circumference;
+  circle.style.stroke = color;
+
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reducedMotion) {
+    circle.style.strokeDashoffset = offset;
+  } else {
+    setTimeout(() => {
+      circle.style.transition = 'stroke-dashoffset 1.1s ease';
+      circle.style.strokeDashoffset = offset;
+    }, 150);
+  }
+
+  document.getElementById('overallFeedback').innerHTML = `
+    <h4>Overall Assessment</h4>
+    <p>${escapeHtml(finalInterview.overallFeedback || 'Great effort! Keep practicing.')}</p>
+  `;
+
+  const strengths = finalInterview.strengths || [];
+  const improve = finalInterview.areasToImprove || [];
+  const resources = finalInterview.recommendedResources || [];
+
+  document.getElementById('resultGrid').innerHTML = `
+    ${
+      strengths.length
+        ? `<div class="result-box">
+      <h4 style="color:var(--success)">Strengths</h4>
+      <ul>${strengths.map((s) => `<li>${escapeHtml(s)}</li>`).join('')}</ul>
+    </div>`
+        : ''
+    }
+    ${
+      improve.length
+        ? `<div class="result-box">
+      <h4 style="color:var(--warning)">Areas to Improve</h4>
+      <ul>${improve.map((i) => `<li>${escapeHtml(i)}</li>`).join('')}</ul>
+    </div>`
+        : ''
+    }
+    ${
+      resources.length
+        ? `<div class="result-box" style="grid-column:1/-1">
+      <h4 style="color:var(--accent3)">Recommended Resources</h4>
+      <ul>${resources.map((r) => `<li>${escapeHtml(r)}</li>`).join('')}</ul>
+    </div>`
+        : ''
+    }
+  `;
+
+  sessionStorage.removeItem('activeInterview');
+}
+
+async function abandonInterview() {
+  if (!confirm('Exit this interview? Progress will be lost.')) return;
+  clearInterval(timerInterval);
+  if (activeAbortController) activeAbortController.abort();
+  if (cameraModule) cameraModule.stopCameraPractice();
+  try {
+    await apiRequest(`/interviews/${interview.id}`, { method: 'DELETE' });
+  } catch {
+    // ignore cleanup failures on abandon
+  }
+  sessionStorage.removeItem('activeInterview');
+  window.location.href = 'dashboard.html';
+}

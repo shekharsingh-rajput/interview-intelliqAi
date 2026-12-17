@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <defs>
+    <linearGradient id="iqGrad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6366F1"/>
+      <stop offset="100%" stop-color="#22D3EE"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="#090D16"/>
+  <rect x="2" y="2" width="60" height="60" rx="14" stroke="url(#iqGrad)" stroke-width="2.5" stroke-opacity="0.8"/>
+  <path d="M20 20h6v24h-6z" fill="url(#iqGrad)"/>
+  <path d="M38 19c-6.6 0-11 4.9-11 13s4.4 13 11 13c2.8 0 5.3-.9 7.2-2.6l3.3 3.3 4.2-4.2-3.5-3.5c1.2-1.8 1.8-3.8 1.8-6 0-8.1-4.4-13-13-13zm0 5.5c3.5 0 5.8 2.8 5.8 7.5s-2.3 7.5-5.8 7.5-5.8-2.8-5.8-7.5 2.3-7.5 5.8-7.5z" fill="#F8FAFC"/>
+</svg>

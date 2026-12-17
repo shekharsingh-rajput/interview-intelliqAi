@@ -4,179 +4,208 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Dashboard — IntelliqAI</title>
+  <meta name="description" content="Track your AI technical interview scores, review past feedback, and start new practice sessions across 21 domains." />
+  <meta name="theme-color" content="#090D16" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet" />
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #08090f;
-      --surface: #0f1018;
-      --surface2: #161824;
-      --border: rgba(255,255,255,0.08);
-      --accent: #7c6dfa;
-      --accent2: #e879f9;
-      --accent3: #22d3ee;
-      --text:  #f0f0f5;
-      --muted: rgb(0, 85, 255);
-      --success: #10b981;
-      --error: #ef4444;
-      --warning: #f59e0b;
+      --bg-base: #090D16;
+      --bg-surface: #111827;
+      --bg-elevated: #172033;
+      --border-subtle: #1F2937;
+      --accent-primary: #6366F1;
+      --accent-hover: #818CF8;
+      --accent-secondary: #22D3EE;
+      --status-success: #10B981;
+      --status-warning: #F59E0B;
+      --status-error: #F43F5E;
+      --text-primary: #F8FAFC;
+      --text-secondary: #94A3B8;
+      --gradient-hero: linear-gradient(135deg, #6366F1 0%, #22D3EE 100%);
+      --glow-primary: 0 0 28px rgba(99, 102, 241, 0.28);
       --sidebar: 240px;
     }
 
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); display: flex; min-height: 100vh; }
-    h1,h2,h3,h4,h5,h6 { font-family: 'Syne', sans-serif; }
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { overflow-x: clip; }
+    body {
+      font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+      background: var(--bg-base);
+      color: var(--text-primary);
+      display: flex;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1,h2,h3,h4,h5,h6 { font-family: 'Syne', system-ui, sans-serif; }
+
+    :focus-visible {
+      outline: 2px solid var(--accent-hover);
+      outline-offset: 2px;
+    }
 
     /* SIDEBAR */
     .sidebar {
       width: var(--sidebar);
-      background: var(--surface);
-      border-right: 1px solid var(--border);
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border-subtle);
       display: flex; flex-direction: column;
       position: fixed; top: 0; left: 0; bottom: 0;
       z-index: 100;
-      transition: transform 0.3s;
+      transition: transform 0.25s ease;
     }
 
     .sidebar-logo {
-      padding: 24px 20px;
-      font-family: 'Syne', sans-serif;
+      padding: 20px;
+      font-family: 'Syne', system-ui, sans-serif;
       font-weight: 800; font-size: 20px;
-      border-bottom: 1px solid var(--border);
-      background: linear-gradient(135deg, var(--accent), var(--accent2));
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      border-bottom: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      display: flex; align-items: center; gap: 10px; text-decoration: none;
+    }
+    .sidebar-logo span {
+      background: var(--gradient-hero);
+      -webkit-background-clip: text; background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
 
     .sidebar-user {
-      padding: 20px;
-      border-bottom: 1px solid var(--border);
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--border-subtle);
       display: flex; align-items: center; gap: 12px;
     }
 
     .avatar {
       width: 40px; height: 40px; border-radius: 50%;
-      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      background: var(--gradient-hero);
       display: flex; align-items: center; justify-content: center;
-      font-weight: 700; font-size: 16px; font-family: 'Syne', sans-serif;
-      flex-shrink: 0;
+      font-weight: 800; font-size: 16px; font-family: 'Syne', system-ui, sans-serif;
+      flex-shrink: 0; color: #090D16;
     }
 
-    .user-info .name { font-weight: 600; font-size: 14px; }
-    .user-info .email { font-size: 12px; color: var(--muted); overflow-wrap: break-word; }
+    .user-info { min-width: 0; }
+    .user-info .name { font-weight: 600; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-primary); }
+    .user-info .email { font-size: 12px; color: var(--text-secondary); overflow-wrap: anywhere; }
 
-    .nav-links { flex: 1; padding: 16px 12px; overflow-y: auto; }
+    .nav-links { flex: 1; padding: 16px 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
 
     .nav-link {
+      width: 100%;
       display: flex; align-items: center; gap: 12px;
       padding: 10px 12px; border-radius: 10px;
-      color: var(--muted); font-size: 14px; font-weight: 500;
-      cursor: pointer; transition: all 0.2s;
-      text-decoration: none; margin-bottom: 4px;
+      background: none; border: 1px solid transparent;
+      color: var(--text-secondary); font-size: 14px; font-weight: 500;
+      font-family: inherit; text-align: left;
+      cursor: pointer; transition: background-color 0.2s, color 0.2s, border-color 0.2s;
     }
-    .nav-link:hover { background: var(--surface2); color: var(--text); }
-    .nav-link.active { background: rgba(124,109,250,0.15); color: var(--accent); }
-    .nav-link .icon { font-size: 18px; width: 20px; text-align: center; }
+    .nav-link:hover { background: var(--bg-elevated); color: var(--text-primary); }
+    .nav-link.active {
+      background: rgba(99, 102, 241, 0.14);
+      border-color: rgba(99, 102, 241, 0.35);
+      color: var(--text-primary);
+    }
+    .nav-link.active .icon { color: var(--accent-hover); }
+    .nav-link .icon { display: inline-flex; align-items: center; justify-content: center; width: 20px; flex-shrink: 0; }
 
     .sidebar-footer {
       padding: 16px 12px;
-      border-top: 1px solid var(--border);
+      border-top: 1px solid var(--border-subtle);
     }
 
     .btn-logout {
       width: 100%; display: flex; align-items: center; gap: 10px;
       padding: 10px 12px; border-radius: 10px;
       background: none; border: none;
-      color: var(--muted); font-size: 14px; cursor: pointer;
-      transition: all 0.2s; font-family: 'DM Sans', sans-serif;
+      color: var(--text-secondary); font-size: 14px; cursor: pointer;
+      transition: background-color 0.2s, color 0.2s;
+      font-family: 'DM Sans', system-ui, sans-serif;
     }
-    .btn-logout:hover { background: rgba(239,68,68,0.1); color: var(--error); }
+    .btn-logout:hover { background: rgba(244, 63, 94, 0.14); color: #FDA4AF; }
 
     /* MAIN */
     .main {
       margin-left: var(--sidebar);
-      flex: 1; min-height: 100vh;
+      flex: 1; min-width: 0; min-height: 100vh;
       display: flex; flex-direction: column;
     }
 
     .topbar {
-      padding: 20px 32px;
-      border-bottom: 1px solid var(--border);
-      display: flex; align-items: center; justify-content: space-between;
-      background: var(--surface); position: sticky; top: 0; z-index: 50;
+      padding: 18px 32px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      background: rgba(9, 13, 22, 0.75);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      position: sticky; top: 0; z-index: 50;
     }
 
-    .topbar h1 { font-size: 22px; font-weight: 700; }
-    .topbar .date { color: var(--muted); font-size: 14px; }
+    .topbar-left { display: flex; align-items: center; gap: 14px; min-width: 0; }
+    .topbar h1 { font-size: 22px; font-weight: 700; color: var(--text-primary); }
+    .topbar .date { color: var(--text-secondary); font-size: 13px; white-space: nowrap; }
 
-    .content { padding: 32px; flex: 1; }
+    .content { padding: 28px 32px; flex: 1; }
 
     /* TAB SECTIONS */
     .tab-section { display: none; }
     .tab-section.active { display: block; }
 
     /* STAT CARDS */
-    .stat-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 32px; }
+    .stat-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; margin-bottom: 28px; }
 
     .stat-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px; padding: 24px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px; padding: 22px;
       position: relative; overflow: hidden;
-      transition: transform 0.2s;
+      transition: transform 0.2s ease, border-color 0.2s ease;
     }
-    .stat-card:hover { transform: translateY(-2px); }
+    .stat-card:hover { transform: translate3d(0, -2px, 0); border-color: rgba(99, 102, 241, 0.45); }
     .stat-card::before {
       content: ''; position: absolute;
       top: 0; left: 0; right: 0; height: 2px;
     }
-    .stat-card.purple::before { background: linear-gradient(90deg, var(--accent), var(--accent2)); }
-    .stat-card.cyan::before { background: linear-gradient(90deg, var(--accent3), #38bdf8); }
-    .stat-card.green::before { background: linear-gradient(90deg, var(--success), #34d399); }
-    .stat-card.orange::before { background: linear-gradient(90deg, var(--warning), #fb923c); }
+    .stat-card.indigo::before { background: var(--gradient-hero); }
+    .stat-card.cyan::before { background: linear-gradient(90deg, var(--accent-secondary), #38BDF8); }
+    .stat-card.green::before { background: linear-gradient(90deg, var(--status-success), #34D399); }
+    .stat-card.amber::before { background: linear-gradient(90deg, var(--status-warning), #FBBF24); }
 
-    .stat-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
-    .stat-val { font-size: 35px; font-weight: 600; font-family: 'Syne', sans-serif; }
-    .stat-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .stat-label { font-size: 12px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+    .stat-val { font-size: 34px; font-weight: 700; font-family: 'Syne', system-ui, sans-serif; color: var(--accent-secondary); }
+    .stat-sub { font-size: 12px; color: var(--text-secondary); margin-top: 4px; }
 
     /* CHART CARDS */
-    .chart-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; margin-bottom: 32px; }
+    .chart-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; margin-bottom: 28px; }
 
     .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
       border-radius: 16px; padding: 24px;
     }
 
-    .card-title { font-size: 16px; font-weight: 700; margin-bottom: 20px; display: flex; align-items: center; gap: 8px; }
+    .card-title { font-size: 16px; font-weight: 700; margin-bottom: 18px; display: flex; align-items: center; gap: 8px; color: var(--text-primary); }
+    .chart-wrap { position: relative; height: 220px; width: 100%; }
 
     /* INTERVIEW TABLE */
     .table-wrap { overflow-x: auto; }
 
     table { width: 100%; border-collapse: collapse; }
-    th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); padding: 10px 16px; text-align: left; border-bottom: 1px solid var(--border); }
-    td { padding: 14px 16px; font-size: 14px; border-bottom: 1px solid var(--border); }
+    th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-secondary); padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--border-subtle); }
+    td { padding: 14px; font-size: 14px; border-bottom: 1px solid var(--border-subtle); color: var(--text-primary); }
     tr:last-child td { border-bottom: none; }
-    tr:hover td { background: rgba(255,255,255,0.02); }
+    tr:hover td { background: var(--bg-elevated); }
 
     .score-badge {
       display: inline-flex; align-items: center; gap: 6px;
       padding: 4px 10px; border-radius: 100px; font-size: 12px; font-weight: 600;
     }
-
-    .difficulty-badge {
-      padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 600;
-    }
-
-    .status-badge {
-      padding: 3px 8px; border-radius: 6px; font-size: 11px;
-    }
+    .difficulty-badge { padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 600; }
+    .status-badge { padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 500; }
 
     /* START INTERVIEW SECTION */
-    .start-section { max-width: 700px; }
-
-    .color-voilet{ color: #7c3aed; }
+    .start-section { max-width: 720px; }
+    .section-accent-title { color: var(--text-primary); }
 
     .domain-grid-select {
       display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px;
@@ -184,189 +213,242 @@
     }
 
     .domain-btn {
-      background: var(--surface2); border: 1px solid var(--border);
-      border-radius: 10px; padding: 12px 16px;
-      color: var(--muted); font-size: 13px; font-weight: 500;
-      cursor: pointer; transition: all 0.2s;
+      background: var(--bg-base); border: 1px solid var(--border-subtle);
+      border-radius: 10px; padding: 12px 14px;
+      color: var(--text-secondary); font-size: 13px; font-weight: 500;
+      font-family: inherit;
+      cursor: pointer; transition: border-color 0.2s, color 0.2s, background-color 0.2s;
       text-align: center;
     }
-    .domain-btn:hover { border-color: var(--accent); color: var(--accent); }
-    .domain-btn.selected { background: rgba(124,109,250,0.15); border-color: var(--accent); color: var(--accent); }
+    .domain-btn:hover { border-color: var(--accent-primary); color: var(--text-primary); background: var(--bg-elevated); }
+    .domain-btn.selected { background: rgba(99, 102, 241, 0.14); border-color: var(--accent-primary); color: var(--text-primary); font-weight: 600; }
 
     .difficulty-row { display: flex; gap: 10px; margin-bottom: 24px; flex-wrap: wrap; }
 
     .diff-btn {
-      flex: 1; min-width: 100px;
-      background: var(--surface2); border: 1px solid var(--border);
+      flex: 1; min-width: 110px;
+      background: var(--bg-base); border: 1px solid var(--border-subtle);
       border-radius: 10px; padding: 12px;
-      color: var(--muted); font-size: 13px; font-weight: 600;
-      cursor: pointer; transition: all 0.2s;
-      text-align: center; font-family: 'Syne', sans-serif;
+      color: var(--text-secondary); font-size: 13px; font-weight: 600;
+      cursor: pointer; transition: border-color 0.2s, color 0.2s, background-color 0.2s;
+      text-align: center; font-family: 'Syne', system-ui, sans-serif;
     }
-    .diff-btn.selected { background: rgba(124,109,250,0.15); border-color: var(--accent); color: var(--accent); }
+    .diff-btn:hover { border-color: var(--accent-primary); color: var(--text-primary); background: var(--bg-elevated); }
+    .diff-btn.selected { background: rgba(99, 102, 241, 0.14); border-color: var(--accent-primary); color: var(--text-primary); }
 
     .question-count-row {
       display: flex; align-items: center; gap: 16px;
-      background: var(--surface2); border: 1px solid var(--border);
+      background: var(--bg-base); border: 1px solid var(--border-subtle);
       border-radius: 12px; padding: 16px 20px; margin-bottom: 24px;
     }
 
-    .count-label { font-size: 14px; font-weight: 500; flex: 1; }
+    .count-label { font-size: 14px; font-weight: 500; flex: 1; color: var(--text-primary); }
     .count-controls { display: flex; align-items: center; gap: 12px; }
-    .count-btn { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; width: 32px; height: 32px; color: var(--text); font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
-    .count-btn:hover { border-color: var(--accent); color: var(--accent); }
-    .count-val { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 20px; min-width: 30px; text-align: center; }
+    .count-btn {
+      background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 8px;
+      width: 34px; height: 34px; color: var(--text-primary); font-size: 18px;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      transition: border-color 0.2s, color 0.2s, background-color 0.2s;
+    }
+    .count-btn:hover { border-color: var(--accent-hover); color: var(--accent-hover); background: var(--bg-elevated); }
+    .count-val { font-family: 'Syne', system-ui, sans-serif; font-weight: 700; font-size: 20px; min-width: 30px; text-align: center; color: var(--accent-secondary); }
 
     .camera-toggle {
+      width: 100%;
       display: flex; align-items: center; gap: 16px;
-      background: var(--surface2); border: 1px solid var(--border);
+      background: var(--bg-base); border: 1px solid var(--border-subtle);
       border-radius: 12px; padding: 16px 20px; margin-bottom: 28px;
-      cursor: pointer; transition: all 0.2s;
+      cursor: pointer; transition: border-color 0.2s, background-color 0.2s;
+      text-align: left; font-family: inherit; color: inherit;
     }
-    .camera-toggle:hover { border-color: rgba(124,109,250,0.3); }
-    .camera-toggle.enabled { border-color: var(--accent); background: rgba(124,109,250,0.08); }
+    .camera-toggle:hover { border-color: var(--accent-hover); background: var(--bg-elevated); }
+    .camera-toggle.enabled { border-color: var(--accent-primary); background: rgba(99, 102, 241, 0.12); }
 
     .toggle-switch {
-      width: 44px; height: 24px; background: var(--border);
-      border-radius: 100px; position: relative; transition: background 0.3s;
+      width: 44px; height: 24px; background: var(--border-subtle);
+      border-radius: 100px; position: relative; transition: background-color 0.25s;
       flex-shrink: 0;
     }
     .toggle-switch::after {
       content: ''; position: absolute; width: 18px; height: 18px;
-      background: white; border-radius: 50%;
-      top: 3px; left: 3px; transition: transform 0.3s;
+      background: var(--text-primary); border-radius: 50%;
+      top: 3px; left: 3px; transition: transform 0.25s;
     }
-    .camera-toggle.enabled .toggle-switch { background: var(--accent); }
-    .camera-toggle.enabled .toggle-switch::after { transform: translateX(20px); }
+    .camera-toggle.enabled .toggle-switch { background: var(--accent-primary); }
+    .camera-toggle.enabled .toggle-switch::after { transform: translate3d(20px, 0, 0); }
 
     .btn-start {
       width: 100%;
-      background: linear-gradient(135deg, var(--accent), var(--accent2));
-      border: none; color: white;
-      padding: 16px; border-radius: 12px;
-      font-family: 'Syne', sans-serif; font-weight: 700; font-size: 18px;
-      cursor: pointer; transition: all 0.3s;
+      background: var(--accent-primary);
+      border: 1px solid rgba(129, 140, 248, 0.35);
+      color: #FFFFFF;
+      padding: 15px 18px; border-radius: 12px;
+      font-family: 'Syne', system-ui, sans-serif; font-weight: 700; font-size: 17px;
+      cursor: pointer; transition: transform 0.2s, background-color 0.2s, box-shadow 0.2s, opacity 0.2s;
+      display: inline-flex; align-items: center; justify-content: center; gap: 10px;
     }
-    .btn-start:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(124,109,250,0.4); }
-    .btn-start:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+    .btn-start:hover:not(:disabled) {
+      background: #5558E6;
+      transform: translate3d(0, -2px, 0);
+      box-shadow: var(--glow-primary);
+    }
+    .btn-start:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
 
     /* DETAIL MODAL */
     .detail-overlay {
       position: fixed; inset: 0;
-      background: rgba(0,0,0,0.85); backdrop-filter: blur(8px);
-      z-index: 200; display: flex; align-items: center; justify-content: center;
-      opacity: 0; pointer-events: none; transition: opacity 0.3s;
+      background: rgba(4, 7, 13, 0.82); backdrop-filter: blur(8px);
+      z-index: 200; display: flex; align-items: center; justify-content: center; padding: 16px;
+      opacity: 0; pointer-events: none; transition: opacity 0.24s ease;
     }
-    .detail-overlay.active { opacity: 1; pointer-events: all; }
+    .detail-overlay.active { opacity: 1; pointer-events: auto; }
 
     .detail-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
       border-radius: 20px;
-      width: 90%; max-width: 700px; max-height: 85vh;
-      overflow-y: auto; padding: 32px;
-      transform: scale(0.95); transition: transform 0.3s;
+      width: 100%; max-width: 700px; max-height: 85vh;
+      overflow-y: auto; padding: 28px;
+      transform: scale(0.96); transition: transform 0.24s ease;
     }
     .detail-overlay.active .detail-box { transform: scale(1); }
 
-    .q-item {
-      background: var(--surface2); border-radius: 12px; padding: 20px; margin-bottom: 16px;
-      border: 1px solid var(--border);
+    .detail-close-btn {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: transparent; border: 1px solid transparent;
+      color: var(--text-secondary); cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+      transition: color 0.2s, background-color 0.2s;
     }
-    .q-num { font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); margin-bottom: 8px; }
-    .q-text { font-weight: 600; margin-bottom: 12px; line-height: 1.5; }
-    .q-answer { font-size: 14px; color: var(--muted); margin-bottom: 12px; padding: 12px; background: var(--bg); border-radius: 8px; line-height: 1.6; }
-    .q-feedback { font-size: 13px; line-height: 1.6; color: #c4b5fd; }
+    .detail-close-btn:hover { color: var(--text-primary); background: var(--bg-elevated); }
+
+    .q-item {
+      background: var(--bg-base); border-radius: 12px; padding: 20px; margin-bottom: 16px;
+      border: 1px solid var(--border-subtle);
+    }
+    .q-num { font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-secondary); margin-bottom: 8px; }
+    .q-text { font-weight: 600; margin-bottom: 12px; line-height: 1.5; color: var(--text-primary); }
+    .q-answer { font-size: 14px; color: var(--text-secondary); margin-bottom: 12px; padding: 12px; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 8px; line-height: 1.6; }
+    .q-feedback { font-size: 13px; line-height: 1.6; color: #C7D2FE; }
     .q-score {
       display: inline-flex; align-items: center; gap: 6px;
       padding: 4px 12px; border-radius: 100px; font-size: 12px; font-weight: 700;
       margin-bottom: 10px;
     }
 
-    /* Mobile sidebar toggle */
     .menu-toggle {
-      display: none; background: none; border: none;
-      color: var(--text); font-size: 22px; cursor: pointer; padding: 0;
+      display: none; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 8px;
+      color: var(--text-primary); width: 38px; height: 38px; cursor: pointer;
+      align-items: center; justify-content: center; flex-shrink: 0;
     }
 
     .empty-state {
-      text-align: center; padding: 60px 20px; color: var(--muted);
+      text-align: center; padding: 48px 20px; color: var(--text-secondary);
     }
-    .empty-state .icon { font-size: 48px; margin-bottom: 16px; }
-    .empty-state p { font-size: 15px; }
+    .empty-state p { font-size: 15px; margin-bottom: 12px; }
+
+    .retry-btn {
+      background: rgba(99, 102, 241, 0.14);
+      border: 1px solid var(--accent-primary);
+      color: var(--text-primary);
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .retry-btn:hover { background: rgba(99, 102, 241, 0.24); }
 
     .loading {
       display: flex; align-items: center; justify-content: center;
-      padding: 60px; color: var(--muted);
+      padding: 48px; color: var(--text-secondary); gap: 12px;
     }
 
     .spinner {
-      width: 32px; height: 32px; border: 3px solid var(--border);
-      border-top-color: var(--accent); border-radius: 50%;
-      animation: spin 0.8s linear infinite; margin-right: 12px;
+      width: 24px; height: 24px; border: 3px solid var(--border-subtle);
+      border-top-color: var(--accent-primary); border-radius: 50%;
+      animation: spin 0.8s linear infinite;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
+
+    @media (max-width: 900px) {
+      .chart-grid { grid-template-columns: 1fr; }
+    }
 
     @media (max-width: 768px) {
       .sidebar { transform: translateX(-100%); }
       .sidebar.open { transform: translateX(0); }
       .main { margin-left: 0; }
-      .menu-toggle { display: block; }
-      .chart-grid { grid-template-columns: 1fr; }
+      .menu-toggle { display: inline-flex; }
+      .topbar { padding: 14px 20px; }
+      .topbar .date { display: none; }
       .content { padding: 20px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .sidebar, .stat-card, .detail-overlay, .detail-box, .toggle-switch::after {
+        transition: none !important;
+      }
     }
   </style>
 </head>
 <body>
 
 <!-- SIDEBAR -->
-<aside class="sidebar" id="sidebar">
-  <div class="sidebar-logo">intelliqAI</div>
+<aside class="sidebar" id="sidebar" aria-label="Dashboard sidebar">
+  <a href="/" class="sidebar-logo">intelliq<span>AI</span></a>
   <div class="sidebar-user">
-    <div class="avatar" id="sidebarAvatar">?</div>
+    <div class="avatar" id="sidebarAvatar" aria-hidden="true">?</div>
     <div class="user-info">
       <div class="name" id="sidebarName">Loading...</div>
       <div class="email" id="sidebarEmail"></div>
     </div>
   </div>
-  <nav class="nav-links">
-    <a class="nav-link active" onclick="showTab('overview')" id="tab-overview">
-      <span class="icon"></span> Overview
-    </a>
-    <a class="nav-link" onclick="showTab('start')" id="tab-start">
-      <span class="icon"></span> New Interview
-    </a>
-    <a class="nav-link" onclick="showTab('history')" id="tab-history">
-      <span class="icon"></span> History
-    </a>
+  <nav class="nav-links" aria-label="Dashboard sections">
+    <button type="button" class="nav-link active" id="tab-overview" data-tab="overview">
+      <span class="icon" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      </span>
+      <span>Overview</span>
+    </button>
+    <button type="button" class="nav-link" id="tab-start" data-tab="start">
+      <span class="icon" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+      </span>
+      <span>New Interview</span>
+    </button>
+    <button type="button" class="nav-link" id="tab-history" data-tab="history">
+      <span class="icon" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      </span>
+      <span>History</span>
+    </button>
   </nav>
   <div class="sidebar-footer">
-    <button class="btn-logout" onclick="Auth.logout()">
-      <span></span> Sign Out
+    <button type="button" class="btn-logout" id="logoutBtn">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      <span>Sign Out</span>
     </button>
   </div>
 </aside>
 
-
-
-
-
 <!-- MAIN -->
 <div class="main">
   <header class="topbar">
-    <div class="d-flex align-items-center gap-3">
-      <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+    <div class="topbar-left">
+      <button type="button" class="menu-toggle" id="menuToggleBtn" aria-label="Open navigation menu" aria-expanded="false" aria-controls="sidebar">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
       <h1 id="pageTitle">Overview</h1>
     </div>
     <div class="date" id="currentDate"></div>
   </header>
 
-  <div class="content">
-
+  <main class="content">
     <!-- OVERVIEW TAB -->
-    <div class="tab-section active" id="section-overview">
+    <section class="tab-section active" id="section-overview" aria-label="Overview">
       <div class="stat-cards" id="statCards">
-        <div class="stat-card purple">
+        <div class="stat-card indigo">
           <div class="stat-label">Total Interviews</div>
           <div class="stat-val" id="totalInterviews">—</div>
           <div class="stat-sub">All time sessions</div>
@@ -381,7 +463,7 @@
           <div class="stat-val" id="bestScore">—</div>
           <div class="stat-sub">Personal record</div>
         </div>
-        <div class="stat-card orange">
+        <div class="stat-card amber">
           <div class="stat-label">Questions Answered</div>
           <div class="stat-val" id="totalQs">—</div>
           <div class="stat-sub">Total practice</div>
@@ -390,86 +472,94 @@
 
       <div class="chart-grid">
         <div class="card">
-          <div class="card-title"> Score History</div>
-          <canvas id="scoreChart" height="100"></canvas>
+          <div class="card-title">Score History</div>
+          <div class="chart-wrap">
+            <canvas id="scoreChart"></canvas>
+          </div>
         </div>
         <div class="card">
-          <div class="card-title"> Domain Performance</div>
-          <canvas id="domainChart" height="200"></canvas>
+          <div class="card-title">Domain Performance</div>
+          <div class="chart-wrap">
+            <canvas id="domainChart"></canvas>
+          </div>
         </div>
       </div>
 
       <div class="card">
-        <div class="card-title"> Recent Interviews</div>
+        <div class="card-title">Recent Interviews</div>
         <div id="recentList">
           <div class="loading"><div class="spinner"></div> Loading...</div>
         </div>
       </div>
-    </div>
+    </section>
 
     <!-- START INTERVIEW TAB -->
-    <div class="tab-section" id="section-start">
+    <section class="tab-section" id="section-start" aria-label="New Interview">
       <div class="start-section">
-        <div class="card" style="margin-bottom:0">
-          <h3 style="font-size:22px;margin-bottom:8px;" class="color-voilet">Configure Your Interview</h3>
-          <p style="color:var(--muted);font-size:14px;margin-bottom:28px">Select a domain and difficulty to get started with AI-powered questions</p>
+        <div class="card">
+          <h2 style="font-size:22px;margin-bottom:8px;" class="section-accent-title">Configure Your Interview</h2>
+          <p style="color:var(--text-secondary);font-size:14px;margin-bottom:28px">Select a domain and difficulty to get started with AI-powered questions</p>
 
-          <div class="card-title color-voilet">Select Domain</div>
+          <div class="card-title section-accent-title">Select Domain</div>
           <div class="domain-grid-select" id="domainSelect"></div>
 
-          <div class="card-title color-voilet">Difficulty Level</div>
+          <div class="card-title section-accent-title">Difficulty Level</div>
           <div class="difficulty-row" id="difficultySelect">
-            <button class="diff-btn" onclick="selectDiff(this,'Beginner')"> Beginner</button>
-            <button class="diff-btn" onclick="selectDiff(this,'Intermediate')"> Intermediate</button>
-            <button class="diff-btn" onclick="selectDiff(this,'Advanced')"> Advanced</button>
-            <button class="diff-btn" onclick="selectDiff(this,'Expert')"> Expert</button>
+            <button type="button" class="diff-btn" data-diff="Beginner">Beginner</button>
+            <button type="button" class="diff-btn" data-diff="Intermediate">Intermediate</button>
+            <button type="button" class="diff-btn" data-diff="Advanced">Advanced</button>
+            <button type="button" class="diff-btn" data-diff="Expert">Expert</button>
           </div>
 
-          <div class="card-title color-voilet">Number of Questions</div>
+          <div class="card-title section-accent-title">Number of Questions</div>
           <div class="question-count-row">
-            <span class="count-label color-voilet">Questions per interview</span>
+            <span class="count-label">Questions per interview</span>
             <div class="count-controls">
-              <button class="count-btn" onclick="changeCount(-1)">−</button>
-              <span class="count-val" id="countVal">5</span>
-              <button class="count-btn" onclick="changeCount(1)">+</button>
+              <button type="button" class="count-btn" id="countMinusBtn" aria-label="Decrease question count">&minus;</button>
+              <span class="count-val" id="countVal" aria-live="polite">5</span>
+              <button type="button" class="count-btn" id="countPlusBtn" aria-label="Increase question count">+</button>
             </div>
           </div>
 
-          <div class="card-title color-voilet">Camera Settings</div>
-          <div class="camera-toggle" id="cameraToggle" onclick="toggleCamera()">
-            <div style="flex:1">
-              <div style="font-weight:600;font-size:14px;margin-bottom:4px" class="color-voilet">📹 Enable Webcam</div>
-              <div style="font-size:12px;color:var(--muted)">Simulates real interview conditions</div>
-            </div>
-            <div class="toggle-switch"></div>
-          </div>
+          <div class="card-title section-accent-title">Camera Settings</div>
+          <button type="button" class="camera-toggle" id="cameraToggle" role="switch" aria-checked="false">
+            <span style="flex:1">
+              <span style="display:block;font-weight:600;font-size:14px;margin-bottom:4px" class="section-accent-title">Enable Webcam</span>
+              <span style="display:block;font-size:12px;color:var(--text-secondary)">Simulates real interview conditions locally via WebRTC</span>
+            </span>
+            <span class="toggle-switch" aria-hidden="true"></span>
+          </button>
 
-          <button class="btn-start" id="startBtn" onclick="startInterview()">
-            Start Interview →
+          <button type="button" class="btn-start" id="startBtn">
+            Start Interview &rarr;
           </button>
         </div>
       </div>
-    </div>
+    </section>
 
     <!-- HISTORY TAB -->
-    <div class="tab-section" id="section-history">
+    <section class="tab-section" id="section-history" aria-label="Interview History">
       <div class="card">
-        <div class="card-title">📁 All Interviews</div>
+        <div class="card-title">All Interviews</div>
         <div id="historyList">
           <div class="loading"><div class="spinner"></div> Loading...</div>
         </div>
       </div>
-    </div>
-
-  </div>
+    </section>
+  </main>
 </div>
 
 <!-- INTERVIEW DETAIL MODAL -->
-<div class="detail-overlay" id="detailOverlay">
+<div class="detail-overlay" id="detailOverlay" role="dialog" aria-modal="true" aria-labelledby="detailTitle" aria-hidden="true">
   <div class="detail-box" id="detailBox">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;gap:12px">
       <h2 style="font-size:22px" id="detailTitle">Interview Details</h2>
-      <button onclick="closeDetail()" style="background:none;border:none;color:var(--muted);font-size:22px;cursor:pointer">✕</button>
+      <button type="button" class="detail-close-btn" id="detailCloseBtn" aria-label="Close modal">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
     </div>
     <div id="detailContent"></div>
   </div>
@@ -477,7 +567,6 @@
 
 <script src="./api.js"></script>
 <script>
-  // Guard: redirect if not logged in
   if (!Auth.isLoggedIn()) window.location.href = '/';
 
   const user = Auth.getUser();
@@ -486,23 +575,33 @@
   let selectedDiff = null;
   let questionCount = 5;
   let cameraEnabled = false;
-  let scoreChart = null, domainChart = null;
+  let statsAbort = null;
+  let historyAbort = null;
+  let detailAbort = null;
+  let chartsModulePromise = null;
+  let lastFocusedBeforeDetail = null;
 
-  const domains = ['JavaScript','Python','Java','C++','React','Node.js','Data Structures','Algorithms','System Design','Database','Machine Learning','DevOps','Cybersecurity','PHP','TypeScript','Vue.js','Angular','MongoDB','SQL','AWS','Docker'];
-
-  // Init
   document.addEventListener('DOMContentLoaded', () => {
     setupUser();
     setupDate();
     setupDomains();
-    loadStats();
+    bindEvents();
+
+    const preferredDomain = Auth.getPreferredDomain();
+    if (preferredDomain) {
+      Auth.clearPreferredDomain();
+      preselectDomain(preferredDomain);
+      showTab('start');
+    } else {
+      loadStats();
+    }
   });
 
   function setupUser() {
     if (!user) return;
-    document.getElementById('sidebarName').textContent = user.name;
-    document.getElementById('sidebarEmail').textContent = user.email;
-    document.getElementById('sidebarAvatar').textContent = user.name[0].toUpperCase();
+    document.getElementById('sidebarName').textContent = user.name || 'User';
+    document.getElementById('sidebarEmail').textContent = user.email || '';
+    document.getElementById('sidebarAvatar').textContent = (user.name || '?')[0].toUpperCase();
   }
 
   function setupDate() {
@@ -513,18 +612,75 @@
 
   function setupDomains() {
     const grid = document.getElementById('domainSelect');
-    domains.forEach(d => {
+    const frag = document.createDocumentFragment();
+    (window.TECH_DOMAINS || []).forEach((d) => {
       const btn = document.createElement('button');
+      btn.type = 'button';
       btn.className = 'domain-btn';
+      btn.dataset.domain = d;
       btn.textContent = d;
-      btn.onclick = () => selectDomain(btn, d);
-      grid.appendChild(btn);
+      btn.addEventListener('click', () => selectDomain(btn, d));
+      frag.appendChild(btn);
+    });
+    grid.appendChild(frag);
+  }
+
+  function preselectDomain(domain) {
+    const btn = document.querySelector(`.domain-btn[data-domain="${CSS.escape(domain)}"]`);
+    if (btn) {
+      selectDomain(btn, domain);
+    }
+  }
+
+  function bindEvents() {
+    document.querySelectorAll('.nav-link[data-tab]').forEach((btn) => {
+      btn.addEventListener('click', () => showTab(btn.dataset.tab));
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', () => Auth.logout());
+    document.getElementById('menuToggleBtn').addEventListener('click', toggleSidebar);
+
+    document.querySelectorAll('.diff-btn[data-diff]').forEach((btn) => {
+      btn.addEventListener('click', () => selectDiff(btn, btn.dataset.diff));
+    });
+
+    document.getElementById('countMinusBtn').addEventListener('click', () => changeCount(-1));
+    document.getElementById('countPlusBtn').addEventListener('click', () => changeCount(1));
+    document.getElementById('cameraToggle').addEventListener('click', toggleCamera);
+    document.getElementById('startBtn').addEventListener('click', startInterview);
+
+    document.getElementById('detailCloseBtn').addEventListener('click', closeDetail);
+    document.getElementById('detailOverlay').addEventListener('click', (e) => {
+      if (e.target === document.getElementById('detailOverlay')) closeDetail();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      const overlay = document.getElementById('detailOverlay');
+      if (!overlay.classList.contains('active')) return;
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        closeDetail();
+      } else if (e.key === 'Tab') {
+        const focusables = Array.from(
+          overlay.querySelectorAll('button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])')
+        );
+        if (!focusables.length) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
     });
   }
 
   function showTab(tab) {
-    document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
-    document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+    document.querySelectorAll('.tab-section').forEach((s) => s.classList.remove('active'));
+    document.querySelectorAll('.nav-link').forEach((l) => l.classList.remove('active'));
     document.getElementById(`section-${tab}`).classList.add('active');
     document.getElementById(`tab-${tab}`).classList.add('active');
 
@@ -534,37 +690,39 @@
     if (tab === 'history') loadHistory();
     if (tab === 'overview') loadStats();
 
-    // Close sidebar on mobile
-    if (window.innerWidth < 768) document.getElementById('sidebar').classList.remove('open');
+    if (window.innerWidth <= 768) {
+      const sidebar = document.getElementById('sidebar');
+      sidebar.classList.remove('open');
+      document.getElementById('menuToggleBtn').setAttribute('aria-expanded', 'false');
+    }
   }
 
   function toggleSidebar() {
-  const sidebar = document.getElementById('sidebar');
-  const toggleBtn = document.querySelector('.menu-toggle'); // change to your toggle button's selector
+    const sidebar = document.getElementById('sidebar');
+    const toggleBtn = document.getElementById('menuToggleBtn');
+    const isOpen = sidebar.classList.toggle('open');
+    toggleBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
 
-  sidebar.classList.toggle('open');
-
-  if (sidebar.classList.contains('open')) {
-    function handleOutsideClick(e) {
-      if (!sidebar.contains(e.target) && !toggleBtn.contains(e.target)) {
-        sidebar.classList.remove('open');
-        document.removeEventListener('click', handleOutsideClick);
+    if (isOpen) {
+      function handleOutsideClick(e) {
+        if (!sidebar.contains(e.target) && !toggleBtn.contains(e.target)) {
+          sidebar.classList.remove('open');
+          toggleBtn.setAttribute('aria-expanded', 'false');
+          document.removeEventListener('click', handleOutsideClick);
+        }
       }
-    }setTimeout(() => {
-      document.addEventListener('click', handleOutsideClick);
-      }, 0);
+      setTimeout(() => document.addEventListener('click', handleOutsideClick), 0);
     }
   }
-  
 
   function selectDomain(btn, domain) {
-    document.querySelectorAll('.domain-btn').forEach(b => b.classList.remove('selected'));
+    document.querySelectorAll('.domain-btn').forEach((b) => b.classList.remove('selected'));
     btn.classList.add('selected');
     selectedDomain = domain;
   }
 
   function selectDiff(btn, diff) {
-    document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('selected'));
+    document.querySelectorAll('.diff-btn').forEach((b) => b.classList.remove('selected'));
     btn.classList.add('selected');
     selectedDiff = diff;
   }
@@ -578,6 +736,7 @@
     cameraEnabled = !cameraEnabled;
     const toggle = document.getElementById('cameraToggle');
     toggle.classList.toggle('enabled', cameraEnabled);
+    toggle.setAttribute('aria-checked', cameraEnabled ? 'true' : 'false');
   }
 
   async function startInterview() {
@@ -591,6 +750,10 @@
     try {
       const data = await apiRequest('/interviews/start', {
         method: 'POST',
+        timeoutMs: 35000,
+        onSlowRequest: () => {
+          btn.textContent = 'Waking AI engine...';
+        },
         body: JSON.stringify({
           domain: selectedDomain,
           difficulty: selectedDiff,
@@ -599,7 +762,6 @@
         })
       });
 
-      // Store interview data and navigate
       sessionStorage.setItem('activeInterview', JSON.stringify(data.interview));
       window.location.href = 'interview.html';
     } catch (error) {
@@ -610,14 +772,33 @@
   }
 
   async function loadStats() {
+    if (statsAbort) statsAbort.abort();
+    statsAbort = new AbortController();
+
+    const recentEl = document.getElementById('recentList');
+    recentEl.innerHTML = `<div class="loading"><div class="spinner"></div> Loading...</div>`;
+
     try {
-      const data = await apiRequest('/interviews/stats/overview');
+      const data = await apiRequest('/interviews/stats/overview', {
+        signal: statsAbort.signal
+      });
       stats = data.stats;
       renderStats();
-      renderCharts();
       renderRecent();
+
+      if (!chartsModulePromise) {
+        chartsModulePromise = import('./js/dashboard-charts.js');
+      }
+      const chartsMod = await chartsModulePromise;
+      await chartsMod.renderDashboardCharts(stats);
     } catch (e) {
-      console.error('Stats error:', e);
+      if (e.name === 'AbortError' && !e.isTimeout) return;
+      recentEl.innerHTML = `
+        <div class="empty-state">
+          <p>${escapeHtml(e.message || 'Failed to load dashboard overview')}</p>
+          <button type="button" class="retry-btn" id="retryStatsBtn">Retry</button>
+        </div>`;
+      document.getElementById('retryStatsBtn')?.addEventListener('click', loadStats);
     }
   }
 
@@ -627,82 +808,8 @@
     document.getElementById('avgScore').textContent = stats.averageScore ? `${stats.averageScore}%` : '—';
     document.getElementById('bestScore').textContent = stats.bestScore ? `${stats.bestScore}%` : '—';
 
-    // Calculate total questions from stats
-    const user = Auth.getUser();
-    document.getElementById('totalQs').textContent = user?.stats?.totalQuestions || 0;
-  }
-
-  function renderCharts() {
-    if (!stats) return;
-
-    // Score history chart
-    const ctx1 = document.getElementById('scoreChart').getContext('2d');
-    if (scoreChart) scoreChart.destroy();
-
-    const history = stats.scoreHistory || [];
-    const labels = history.map((_, i) => `#${i+1}`);
-    const scores = history.map(h => h.score);
-
-    scoreChart = new Chart(ctx1, {
-      type: 'line',
-      data: {
-        labels: labels.length ? labels : ['No data yet'],
-        datasets: [{
-          label: 'Score %',
-          data: scores.length ? scores : [0],
-          borderColor: '#7c6dfa',
-          backgroundColor: 'rgba(124,109,250,0.1)',
-          borderWidth: 2,
-          fill: true,
-          tension: 0.4,
-          pointBackgroundColor: '#7c6dfa',
-          pointRadius: 4
-        }]
-      },
-      options: {
-        responsive: true,
-        plugins: { legend: { display: false } },
-        scales: {
-          y: {
-            min: 0, max: 100,
-            grid: { color: 'rgba(255,255,255,0.05)' },
-            ticks: { color: '#6b7280', callback: v => `${v}%` }
-          },
-          x: {
-            grid: { color: 'rgba(255,255,255,0.05)' },
-            ticks: { color: '#6b7280' }
-          }
-        }
-      }
-    });
-
-    // Domain chart
-    const ctx2 = document.getElementById('domainChart').getContext('2d');
-    if (domainChart) domainChart.destroy();
-
-    const domainEntries = Object.entries(stats.domainStats || {});
-    const domainLabels = domainEntries.map(([k]) => k);
-    const domainScores = domainEntries.map(([,v]) => v.avgScore);
-    const colors = ['#7c6dfa','#e879f9','#22d3ee','#10b981','#f59e0b','#ef4444','#f97316','#06b6d4'];
-
-    domainChart = new Chart(ctx2, {
-      type: 'doughnut',
-      data: {
-        labels: domainLabels.length ? domainLabels : ['No data'],
-        datasets: [{
-          data: domainScores.length ? domainScores : [1],
-          backgroundColor: colors.slice(0, domainLabels.length || 1),
-          borderWidth: 0
-        }]
-      },
-      options: {
-        responsive: true,
-        plugins: {
-          legend: { position: 'bottom', labels: { color: '#6b7280', boxWidth: 12, padding: 12 } }
-        },
-        cutout: '65%'
-      }
-    });
+    const currentUser = Auth.getUser();
+    document.getElementById('totalQs').textContent = currentUser?.stats?.totalQuestions || 0;
   }
 
   function renderRecent() {
@@ -710,7 +817,8 @@
     const recent = stats?.recentInterviews || [];
 
     if (!recent.length) {
-      el.innerHTML = `<div class="empty-state"><div class="icon">🎯</div><p>No interviews yet. <a onclick="showTab('start')" style="color:var(--accent);cursor:pointer">Start your first one!</a></p></div>`;
+      el.innerHTML = `<div class="empty-state"><p>No interviews yet.</p><button type="button" class="retry-btn" id="emptyStartBtn">Start your first interview</button></div>`;
+      document.getElementById('emptyStartBtn')?.addEventListener('click', () => showTab('start'));
       return;
     }
 
@@ -728,26 +836,32 @@
   function renderRow(iv) {
     const sc = iv.overallScore;
     const color = getScoreColor(sc);
-    const diffColors = { Beginner:'#10b981', Intermediate:'#f59e0b', Advanced:'#f97316', Expert:'#ef4444' };
+    const diffColors = { Beginner:'#10B981', Intermediate:'#F59E0B', Advanced:'#FB923C', Expert:'#F43F5E' };
+    const diffColor = diffColors[iv.difficulty] || '#94A3B8';
     return `<tr>
-      <td><strong>${iv.domain}</strong></td>
-      <td><span class="difficulty-badge" style="background:${diffColors[iv.difficulty]}22;color:${diffColors[iv.difficulty]}">${iv.difficulty}</span></td>
-      <td><span class="score-badge" style="background:${color}22;color:${color}">● ${sc}%</span></td>
-      <td>${iv.questions?.length || 0} / ${iv.totalQuestions}</td>
-      <td style="color:var(--muted);font-size:13px">${formatDate(iv.startedAt)}</td>
-      <td><button onclick="viewDetail('${iv._id}')" style="background:rgba(124,109,250,0.1);border:1px solid rgba(124,109,250,0.3);color:var(--accent);border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer">View</button></td>
+      <td><strong>${escapeHtml(iv.domain)}</strong></td>
+      <td><span class="difficulty-badge" style="background:${diffColor}22;color:${diffColor}">${escapeHtml(iv.difficulty)}</span></td>
+      <td><span class="score-badge" style="background:${color}22;color:${color}">&#9679; ${escapeHtml(sc)}%</span></td>
+      <td>${escapeHtml(iv.questions?.length || 0)} / ${escapeHtml(iv.totalQuestions)}</td>
+      <td style="color:var(--text-secondary);font-size:13px">${escapeHtml(formatDate(iv.startedAt))}</td>
+      <td><button type="button" onclick="viewDetail('${escapeHtml(iv._id)}')" style="background:rgba(99,102,241,0.14);border:1px solid rgba(99,102,241,0.45);color:#F8FAFC;border-radius:6px;padding:5px 12px;font-size:12px;cursor:pointer">View</button></td>
     </tr>`;
   }
 
   async function loadHistory() {
+    if (historyAbort) historyAbort.abort();
+    historyAbort = new AbortController();
+
     const el = document.getElementById('historyList');
     el.innerHTML = `<div class="loading"><div class="spinner"></div> Loading...</div>`;
     try {
-      const data = await apiRequest('/interviews?limit=50');
+      const data = await apiRequest('/interviews?limit=50', {
+        signal: historyAbort.signal
+      });
       const interviews = data.interviews || [];
 
       if (!interviews.length) {
-        el.innerHTML = `<div class="empty-state"><div class="icon">📁</div><p>No interviews in history yet.</p></div>`;
+        el.innerHTML = `<div class="empty-state"><p>No interviews in history yet.</p></div>`;
         return;
       }
 
@@ -761,35 +875,51 @@
           </table>
         </div>`;
     } catch (e) {
-      el.innerHTML = `<div class="empty-state"><div class="icon">⚠️</div><p>Failed to load history</p></div>`;
+      if (e.name === 'AbortError' && !e.isTimeout) return;
+      el.innerHTML = `
+        <div class="empty-state">
+          <p>${escapeHtml(e.message || 'Failed to load history')}</p>
+          <button type="button" class="retry-btn" id="retryHistoryBtn">Retry</button>
+        </div>`;
+      document.getElementById('retryHistoryBtn')?.addEventListener('click', loadHistory);
     }
   }
 
   function renderHistoryRow(iv) {
     const sc = iv.overallScore;
     const color = getScoreColor(sc);
-    const diffColors = { Beginner:'#10b981', Intermediate:'#f59e0b', Advanced:'#f97316', Expert:'#ef4444' };
-    const statusColors = { completed:'#10b981', 'in-progress':'#f59e0b', abandoned:'#6b7280' };
-    const statusEl = `<span class="status-badge" style="background:${statusColors[iv.status]}22;color:${statusColors[iv.status]}">${iv.status}</span>`;
+    const diffColors = { Beginner:'#10B981', Intermediate:'#F59E0B', Advanced:'#FB923C', Expert:'#F43F5E' };
+    const statusColors = { completed:'#10B981', 'in-progress':'#F59E0B', abandoned:'#94A3B8' };
+    const diffColor = diffColors[iv.difficulty] || '#94A3B8';
+    const statusColor = statusColors[iv.status] || '#94A3B8';
+    const statusEl = `<span class="status-badge" style="background:${statusColor}22;color:${statusColor}">${escapeHtml(iv.status)}</span>`;
     return `<tr>
-      <td><strong>${iv.domain}</strong></td>
-      <td><span class="difficulty-badge" style="background:${diffColors[iv.difficulty]}22;color:${diffColors[iv.difficulty]}">${iv.difficulty}</span></td>
-      <td>${iv.status==='completed' ? `<span class="score-badge" style="background:${color}22;color:${color}">● ${sc}%</span>` : '—'}</td>
-      <td>${iv.questions?.length || 0} / ${iv.totalQuestions}</td>
+      <td><strong>${escapeHtml(iv.domain)}</strong></td>
+      <td><span class="difficulty-badge" style="background:${diffColor}22;color:${diffColor}">${escapeHtml(iv.difficulty)}</span></td>
+      <td>${iv.status === 'completed' ? `<span class="score-badge" style="background:${color}22;color:${color}">&#9679; ${escapeHtml(sc)}%</span>` : '—'}</td>
+      <td>${escapeHtml(iv.questions?.length || 0)} / ${escapeHtml(iv.totalQuestions)}</td>
       <td>${statusEl}</td>
-      <td style="color:var(--muted);font-size:13px">${formatDate(iv.startedAt)}</td>
-      <td>${iv.status==='completed' ? `<button onclick="viewDetail('${iv._id}')" style="background:rgba(124,109,250,0.1);border:1px solid rgba(124,109,250,0.3);color:var(--accent);border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer">View</button>` : ''}</td>
+      <td style="color:var(--text-secondary);font-size:13px">${escapeHtml(formatDate(iv.startedAt))}</td>
+      <td>${iv.status === 'completed' ? `<button type="button" onclick="viewDetail('${escapeHtml(iv._id)}')" style="background:rgba(99,102,241,0.14);border:1px solid rgba(99,102,241,0.45);color:#F8FAFC;border-radius:6px;padding:5px 12px;font-size:12px;cursor:pointer">View</button>` : ''}</td>
     </tr>`;
   }
 
   async function viewDetail(id) {
+    if (detailAbort) detailAbort.abort();
+    detailAbort = new AbortController();
+
+    lastFocusedBeforeDetail = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const overlay = document.getElementById('detailOverlay');
     const content = document.getElementById('detailContent');
     overlay.classList.add('active');
+    overlay.setAttribute('aria-hidden', 'false');
     content.innerHTML = `<div class="loading"><div class="spinner"></div> Loading details...</div>`;
+    document.getElementById('detailCloseBtn').focus();
 
     try {
-      const data = await apiRequest(`/interviews/${id}`);
+      const data = await apiRequest(`/interviews/${id}`, {
+        signal: detailAbort.signal
+      });
       const iv = data.interview;
       document.getElementById('detailTitle').textContent = `${iv.domain} — ${iv.difficulty}`;
 
@@ -798,40 +928,49 @@
 
       content.innerHTML = `
         <div style="display:flex;gap:16px;margin-bottom:24px;flex-wrap:wrap">
-          <div style="background:${scoreColor}22;border:1px solid ${scoreColor}44;border-radius:12px;padding:16px 24px;text-align:center;flex:1;min-width:100px">
-            <div style="font-size:32px;font-weight:800;font-family:'Syne',sans-serif;color:${scoreColor}">${iv.overallScore}%</div>
-            <div style="font-size:13px;color:var(--muted)">${scoreLabel}</div>
+          <div style="background:${scoreColor}22;border:1px solid ${scoreColor}44;border-radius:12px;padding:16px 24px;text-align:center;flex:1;min-width:110px">
+            <div style="font-size:32px;font-weight:800;font-family:'Syne',sans-serif;color:${scoreColor}">${escapeHtml(iv.overallScore)}%</div>
+            <div style="font-size:13px;color:var(--text-secondary)">${escapeHtml(scoreLabel)}</div>
           </div>
-          <div style="flex:3;background:var(--surface2);border-radius:12px;padding:16px 20px">
-            <div style="font-size:13px;color:var(--muted);margin-bottom:8px">📝 Overall Feedback</div>
-            <div style="font-size:14px;line-height:1.6">${iv.overallFeedback || 'No feedback available'}</div>
+          <div style="flex:3;min-width:220px;background:var(--bg-base);border:1px solid var(--border-subtle);border-radius:12px;padding:16px 20px">
+            <div style="font-size:13px;color:var(--text-secondary);margin-bottom:8px">Overall Feedback</div>
+            <div style="font-size:14px;line-height:1.6">${escapeHtml(iv.overallFeedback || 'No feedback available')}</div>
           </div>
         </div>
-        <div style="font-size:15px;font-weight:700;margin-bottom:16px;font-family:'Syne',sans-serif">Questions & Answers</div>
-        ${iv.questions.map((q, i) => {
+        <div style="font-size:15px;font-weight:700;margin-bottom:16px;font-family:'Syne',sans-serif">Questions &amp; Answers</div>
+        ${(iv.questions || []).map((q, i) => {
           const qColor = getScoreColor(q.score * 10);
           return `<div class="q-item">
-            <div class="q-num">Question ${i+1}</div>
-            <div class="q-text">${q.question}</div>
-            <div style="font-size:12px;color:var(--muted);margin-bottom:6px">Your answer:</div>
-            <div class="q-answer">${q.userAnswer || '<em>No answer provided</em>'}</div>
-            <span class="q-score" style="background:${qColor}22;color:${qColor}">${q.score}/10</span>
-            <div class="q-feedback">${q.feedback || 'No feedback'}</div>
+            <div class="q-num">Question ${i + 1}</div>
+            <div class="q-text">${escapeHtml(q.question)}</div>
+            <div style="font-size:12px;color:var(--text-secondary);margin-bottom:6px">Your answer:</div>
+            <div class="q-answer">${q.userAnswer ? escapeHtml(q.userAnswer) : '<em>No answer provided</em>'}</div>
+            <span class="q-score" style="background:${qColor}22;color:${qColor}">${escapeHtml(q.score)}/10</span>
+            <div class="q-feedback">${escapeHtml(q.feedback || 'No feedback')}</div>
           </div>`;
         }).join('')}
       `;
     } catch (e) {
-      content.innerHTML = `<div style="color:var(--error);text-align:center;padding:40px">Failed to load details</div>`;
+      if (e.name === 'AbortError' && !e.isTimeout) return;
+      content.innerHTML = `
+        <div class="empty-state">
+          <p style="color:#FDA4AF">${escapeHtml(e.message || 'Failed to load details')}</p>
+          <button type="button" class="retry-btn" id="retryDetailBtn">Retry</button>
+        </div>`;
+      document.getElementById('retryDetailBtn')?.addEventListener('click', () => viewDetail(id));
     }
   }
 
   function closeDetail() {
-    document.getElementById('detailOverlay').classList.remove('active');
+    if (detailAbort) detailAbort.abort();
+    const overlay = document.getElementById('detailOverlay');
+    overlay.classList.remove('active');
+    overlay.setAttribute('aria-hidden', 'true');
+    if (lastFocusedBeforeDetail) {
+      lastFocusedBeforeDetail.focus();
+      lastFocusedBeforeDetail = null;
+    }
   }
-
-  document.getElementById('detailOverlay').addEventListener('click', e => {
-    if (e.target === document.getElementById('detailOverlay')) closeDetail();
-  });
 </script>
 </body>
 </html>

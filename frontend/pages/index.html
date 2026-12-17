@@ -3,42 +3,81 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>IntelliqAI — AI Interview Platform</title>
+    <title>IntelliqAI — AI Technical Interview Practice Platform</title>
+    <meta
+      name="description"
+      content="Master every technical interview with IntelliqAI. Practice dynamic AI-generated questions across 21 tech domains with instant feedback, webcam simulation, and performance analytics."
+    />
+    <meta name="theme-color" content="#090D16" />
+
+    <!-- Open Graph / Social -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="IntelliqAI" />
+    <meta property="og:title" content="IntelliqAI — Master Every Technical Interview" />
+    <meta
+      property="og:description"
+      content="Dynamic AI-driven technical interviews tailored to your domain and difficulty level. Instant actionable feedback, camera practice, and progress analytics."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="IntelliqAI — AI Technical Interview Practice Platform" />
+    <meta
+      name="twitter:description"
+      content="Practice dynamic AI-driven technical interviews across 21 domains with instant feedback and performance tracking."
+    />
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+
+    <!-- Fonts (optimized weights + font-display: swap) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
-    <link
-      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
-      rel="stylesheet"
-    />
+
     <style>
       :root {
-        --bg: #1a0e00;
-        --surface: #2e1800;
-        --surface2: #3d2200;
-        --border: rgba(255, 140, 0, 0.12);
-        --accent: #ff8c00;
-        --accent2: #ffb347;
-        --accent3: #ffe066;
-        --text: #ffffff;
-        --muted: #7a5a2a;
-        --success: #7fff6b;
-        --error: #ff4f4f;
+        --bg-base: #090D16;
+        --bg-surface: #111827;
+        --bg-elevated: #172033;
+        --border-subtle: #1F2937;
+        --accent-primary: #6366F1;
+        --accent-hover: #818CF8;
+        --accent-secondary: #22D3EE;
+        --status-success: #10B981;
+        --status-warning: #F59E0B;
+        --status-error: #F43F5E;
+        --text-primary: #F8FAFC;
+        --text-secondary: #94A3B8;
+        --gradient-hero: linear-gradient(135deg, #6366F1 0%, #22D3EE 100%);
+        --glow-primary: 0 0 28px rgba(99, 102, 241, 0.28);
       }
-      * {
+
+      *,
+      *::before,
+      *::after {
         margin: 0;
         padding: 0;
         box-sizing: border-box;
       }
 
+      html {
+        scroll-behavior: smooth;
+        overflow-x: clip;
+      }
+
       body {
-        font-family: "DM Sans", sans-serif;
-        background: var(--bg);
-        color: var(--text);
+        font-family: "DM Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background-color: var(--bg-base);
+        background-image:
+          radial-gradient(ellipse 75% 45% at 50% -10%, rgba(99, 102, 241, 0.14), transparent 70%),
+          radial-gradient(ellipse 50% 35% at 85% 95%, rgba(34, 211, 238, 0.07), transparent 70%);
+        color: var(--text-primary);
         min-height: 100vh;
-        overflow-x: hidden;
+        overflow-x: clip;
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
       }
 
       h1,
@@ -46,113 +85,193 @@
       h3,
       h4,
       h5 {
-        font-family: "Syne", sans-serif;
+        font-family: "Syne", system-ui, -apple-system, sans-serif;
       }
 
-      /* ---- NOISE OVERLAY ---- */
-      body::before {
-        content: "";
+      :focus-visible {
+        outline: 2px solid var(--accent-hover);
+        outline-offset: 3px;
+      }
+
+      .skip-link {
         position: fixed;
-        inset: 0;
-        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
-        pointer-events: none;
-        z-index: 0;
+        top: -100px;
+        left: 16px;
+        z-index: 2000;
+        background: var(--accent-primary);
+        color: #FFFFFF;
+        font-family: "Syne", system-ui, sans-serif;
+        font-weight: 700;
+        padding: 10px 18px;
+        border-radius: 10px;
+        text-decoration: none;
+        transition: transform 0.2s ease;
+      }
+      .skip-link:focus {
+        top: 16px;
       }
 
-      /* ---- GLOW ORBS ---- */
+      /* ---- AMBIENT GLOW ORBS ---- */
       .orb {
         position: fixed;
         border-radius: 50%;
-        filter: blur(100px);
+        filter: blur(120px);
         pointer-events: none;
         z-index: 0;
+        will-change: transform;
       }
       .orb-1 {
-        width: 600px;
-        height: 600px;
-        background: rgba(124, 109, 250, 0.12);
+        width: 520px;
+        height: 520px;
+        background: rgba(99, 102, 241, 0.12);
         top: -200px;
-        left: -200px;
-        animation: float1 8s ease-in-out infinite;
+        left: -180px;
+        animation: float1 12s ease-in-out infinite;
       }
       .orb-2 {
-        width: 400px;
-        height: 400px;
-        background: rgba(232, 121, 249, 0.1);
-        bottom: -100px;
-        right: -100px;
-        animation: float2 10s ease-in-out infinite;
-      }
-      .orb-3 {
-        width: 300px;
-        height: 300px;
+        width: 380px;
+        height: 380px;
         background: rgba(34, 211, 238, 0.08);
-        top: 50%;
-        left: 50%;
-        animation: float3 12s ease-in-out infinite;
+        bottom: -140px;
+        right: -120px;
+        animation: float2 14s ease-in-out infinite;
       }
 
       @keyframes float1 {
-        0%,
-        100% {
-          transform: translate(0, 0);
-        }
-        50% {
-          transform: translate(40px, 30px);
-        }
+        0%, 100% { transform: translate3d(0, 0, 0); }
+        50% { transform: translate3d(28px, 20px, 0); }
       }
       @keyframes float2 {
-        0%,
-        100% {
-          transform: translate(0, 0);
-        }
-        50% {
-          transform: translate(-30px, -40px);
-        }
-      }
-      @keyframes float3 {
-        0%,
-        100% {
-          transform: translate(-50%, -50%);
-        }
-        50% {
-          transform: translate(-50%, -50%) scale(1.2);
-        }
+        0%, 100% { transform: translate3d(0, 0, 0); }
+        50% { transform: translate3d(-24px, -28px, 0); }
       }
 
-      /* ---- LAYOUT ---- */
+      /* ---- PAGE SHELL ---- */
       .page {
         position: relative;
         z-index: 1;
         min-height: 100vh;
+        display: flex;
+        flex-direction: column;
       }
 
-      /* ---- NAV ---- */
-      nav {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 20px 40px;
-        border-bottom: 1px solid var(--border);
-        backdrop-filter: blur(20px);
+      main {
+        flex: 1;
+      }
+
+      /* ---- STICKY GLASS HEADER ---- */
+      .site-header {
         position: sticky;
         top: 0;
         z-index: 100;
+        background: rgba(9, 13, 22, 0.75);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--border-subtle);
+      }
+
+      .header-nav {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 14px 32px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
       }
 
       .logo {
-        font-family: "Syne", sans-serif;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        text-decoration: none;
+        font-family: "Syne", system-ui, sans-serif;
         font-weight: 800;
-        font-size: 22px;
-        background: linear-gradient(135deg, var(--accent), var(--accent2));
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
+        font-size: 21px;
         letter-spacing: -0.5px;
+        color: var(--text-primary);
+        flex-shrink: 0;
       }
 
-      .logo span {
-        color: white;
-        -webkit-text-fill-color: white;
+      .logo-wordmark {
+        color: var(--text-primary);
+      }
+
+      .logo-wordmark span {
+        background: var(--gradient-hero);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+
+      .nav-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-shrink: 0;
+      }
+
+      /* ---- BUTTONS ---- */
+      .btn-primary-custom {
+        background: var(--accent-primary);
+        border: 1px solid rgba(129, 140, 248, 0.35);
+        color: #FFFFFF;
+        padding: 13px 26px;
+        border-radius: 12px;
+        font-family: "Syne", system-ui, sans-serif;
+        font-weight: 700;
+        font-size: 15px;
+        cursor: pointer;
+        transition: transform 0.22s ease, background-color 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        white-space: nowrap;
+      }
+      .btn-primary-custom:hover {
+        background: #5558E6;
+        border-color: var(--accent-hover);
+        box-shadow: var(--glow-primary);
+        transform: translate3d(0, -2px, 0);
+      }
+      .btn-primary-custom:active {
+        transform: translate3d(0, 0, 0);
+      }
+
+      .btn-ghost {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-subtle);
+        color: var(--text-primary);
+        padding: 13px 24px;
+        border-radius: 12px;
+        font-family: "Syne", system-ui, sans-serif;
+        font-weight: 600;
+        font-size: 15px;
+        cursor: pointer;
+        transition: transform 0.22s ease, border-color 0.22s ease, color 0.22s ease, background-color 0.22s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        white-space: nowrap;
+      }
+      .btn-ghost:hover {
+        border-color: var(--accent-hover);
+        color: var(--text-primary);
+        background: var(--bg-elevated);
+        transform: translate3d(0, -2px, 0);
+      }
+      .btn-ghost:active {
+        transform: translate3d(0, 0, 0);
+      }
+
+      .btn-nav {
+        padding: 9px 18px;
+        font-size: 14px;
+        border-radius: 10px;
       }
 
       /* ---- HERO ---- */
@@ -163,179 +282,154 @@
         justify-content: center;
         min-height: calc(100vh - 70px);
         text-align: center;
-        padding: 60px 20px;
+        padding: 64px 24px 56px;
+        max-width: 1120px;
+        margin: 0 auto;
       }
 
-      .badge {
+      .hero-eyebrow {
         display: inline-flex;
         align-items: center;
         gap: 8px;
-        background: rgba(124, 109, 250, 0.1);
-        border: 1px solid rgba(124, 109, 250, 0.3);
+        background: rgba(99, 102, 241, 0.12);
+        border: 1px solid rgba(99, 102, 241, 0.35);
         border-radius: 100px;
         padding: 6px 16px;
         font-size: 13px;
-        color: var(--accent);
-        margin-bottom: 32px;
+        font-weight: 500;
+        color: var(--accent-secondary);
+        margin-bottom: 28px;
       }
 
-      .badge::before {
-        content: "";
-        width: 6px;
-        height: 6px;
+      .hero-eyebrow-dot {
+        width: 7px;
+        height: 7px;
         border-radius: 50%;
-        background: var(--accent);
-        animation: pulse 2s infinite;
-      }
-      @keyframes pulse {
-        0%,
-        100% {
-          opacity: 1;
-        }
-        50% {
-          opacity: 0.3;
-        }
+        background: var(--accent-secondary);
+        flex-shrink: 0;
       }
 
       .hero h1 {
-        font-size: clamp(40px, 7vw, 80px);
+        font-size: clamp(36px, 6.5vw, 74px);
         font-weight: 800;
-        line-height: 1.05;
-        letter-spacing: -2px;
-        margin-bottom: 24px;
+        line-height: 1.06;
+        letter-spacing: -1.8px;
+        margin-bottom: 22px;
+        max-width: 900px;
+        color: var(--text-primary);
       }
 
-      .hero h1 .gradient {
-        background: linear-gradient(
-          135deg,
-          var(--accent) 0%,
-          var(--accent2) 50%,
-          var(--accent3) 100%
-        );
+      .gradient {
+        background: var(--gradient-hero);
         -webkit-background-clip: text;
+        background-clip: text;
         -webkit-text-fill-color: transparent;
       }
 
-      .hero p {
-        font-size: clamp(16px, 2.5vw, 20px);
-        color: var(--muted);
-        max-width: 600px;
-        line-height: 1.6;
-        margin-bottom: 40px;
+      .hero-desc {
+        font-size: clamp(16px, 2.2vw, 19px);
+        color: var(--text-secondary);
+        max-width: 590px;
+        line-height: 1.65;
+        margin-bottom: 36px;
       }
 
       .cta-group {
         display: flex;
-        gap: 16px;
+        gap: 14px;
         flex-wrap: wrap;
         justify-content: center;
-      }
-
-      .btn-primary-custom {
-        background: linear-gradient(135deg, var(--accent), var(--accent2));
-        border: none;
-        color: white;
-        padding: 14px 32px;
-        border-radius: 12px;
-        font-family: "Syne", sans-serif;
-        font-weight: 700;
-        font-size: 16px;
-        cursor: pointer;
-        transition: all 0.3s ease;
-        text-decoration: none;
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-      }
-      .btn-primary-custom:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 12px 40px rgba(124, 109, 250, 0.4);
-        color: white;
-      }
-
-      .btn-ghost {
-        background: transparent;
-        border: 1px solid var(--border);
-        color: var(--text);
-        padding: 14px 32px;
-        border-radius: 12px;
-        font-family: "Syne", sans-serif;
-        font-weight: 600;
-        font-size: 16px;
-        cursor: pointer;
-        transition: all 0.3s ease;
-        text-decoration: none;
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-      }
-      .btn-ghost:hover {
-        border-color: var(--accent);
-        color: var(--accent);
-        transform: translateY(-2px);
       }
 
       /* ---- STATS ROW ---- */
       .stats-row {
-        display: flex;
-        gap: 40px;
-        justify-content: center;
-        flex-wrap: wrap;
-        margin-top: 60px;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(130px, 1fr));
+        gap: 16px;
+        width: 100%;
+        max-width: 780px;
+        margin-top: 56px;
+        padding: 24px;
+        background: var(--bg-surface);
+        border: 1px solid var(--border-subtle);
+        border-radius: 18px;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .stats-row::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 1px;
+        background: var(--gradient-hero);
+        opacity: 0.45;
       }
 
       .stat-item {
         text-align: center;
+        padding: 4px 8px;
       }
+
       .stat-item .num {
-        font-family: "Syne", sans-serif;
-        font-size: 32px;
+        font-family: "Syne", system-ui, sans-serif;
+        font-size: clamp(26px, 3vw, 34px);
         font-weight: 800;
-        background: linear-gradient(135deg, var(--accent), var(--accent2));
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
+        line-height: 1.1;
+        color: var(--accent-secondary);
       }
+
       .stat-item .label {
-        color: var(--muted);
-        font-size: 14px;
-        margin-top: 4px;
+        color: var(--text-secondary);
+        font-size: 13px;
+        font-weight: 500;
+        margin-top: 6px;
       }
 
       /* ---- FEATURES ---- */
       .features {
-        padding: 80px 40px;
-        max-width: 1100px;
+        padding: 72px 32px 88px;
+        max-width: 1120px;
         margin: 0 auto;
       }
-      .features h2 {
+
+      .section-heading {
         text-align: center;
-        font-size: 40px;
+        font-size: clamp(28px, 4vw, 40px);
         font-weight: 800;
-        margin-bottom: 16px;
+        margin-bottom: 14px;
         letter-spacing: -1px;
+        color: var(--text-primary);
       }
-      .features .sub {
+
+      .section-sub {
         text-align: center;
-        color: var(--muted);
-        margin-bottom: 56px;
+        color: var(--text-secondary);
+        margin-bottom: 48px;
         font-size: 17px;
+        max-width: 560px;
+        margin-left: auto;
+        margin-right: auto;
       }
 
       .feature-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 20px;
       }
 
       .feature-card {
-        background: var(--surface);
-        border: 1px solid var(--border);
+        background: var(--bg-surface);
+        border: 1px solid var(--border-subtle);
         border-radius: 16px;
         padding: 28px;
-        transition: all 0.3s ease;
+        transition: transform 0.24s ease, border-color 0.24s ease, background-color 0.24s ease, box-shadow 0.24s ease;
         position: relative;
         overflow: hidden;
       }
+
       .feature-card::before {
         content: "";
         position: absolute;
@@ -343,633 +437,826 @@
         left: 0;
         right: 0;
         height: 2px;
-        background: linear-gradient(90deg, var(--accent), var(--accent2));
+        background: var(--gradient-hero);
         opacity: 0;
-        transition: opacity 0.3s;
+        transition: opacity 0.24s ease;
       }
+
       .feature-card:hover {
-        border-color: rgba(124, 109, 250, 0.3);
-        transform: translateY(-4px);
+        background: var(--bg-elevated);
+        border-color: rgba(99, 102, 241, 0.55);
+        transform: translate3d(0, -4px, 0);
+        box-shadow: var(--glow-primary);
       }
+
       .feature-card:hover::before {
         opacity: 1;
       }
 
       .feature-icon {
-        width: 48px;
-        height: 48px;
+        width: 46px;
+        height: 46px;
         border-radius: 12px;
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 22px;
-        margin-bottom: 16px;
+        margin-bottom: 18px;
+        background: rgba(99, 102, 241, 0.14);
+        border: 1px solid rgba(99, 102, 241, 0.28);
+        color: var(--accent-secondary);
       }
 
       .feature-card h3 {
         font-size: 18px;
         font-weight: 700;
         margin-bottom: 8px;
-      }
-      .feature-card p {
-        color: var(--muted);
-        font-size: 14px;
-        line-height: 1.6;
+        color: var(--text-primary);
       }
 
-      /* ---- MODAL ---- */
+      .feature-card p {
+        color: var(--text-secondary);
+        font-size: 14px;
+        line-height: 1.65;
+      }
+
+      /* ---- DOMAIN GRID ---- */
+      .domains {
+        padding: 16px 32px 88px;
+        max-width: 1120px;
+        margin: 0 auto;
+      }
+
+      .domains .section-sub {
+        margin-bottom: 36px;
+      }
+
+      .domain-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        justify-content: center;
+        min-height: 128px;
+      }
+
+      .domain-chip {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-subtle);
+        border-radius: 100px;
+        padding: 10px 20px;
+        font-family: "DM Sans", system-ui, sans-serif;
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--text-secondary);
+        cursor: pointer;
+        transition: transform 0.2s ease, border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .domain-chip:hover,
+      .domain-chip:active {
+        border-color: var(--accent-primary);
+        color: var(--text-primary);
+        background: rgba(99, 102, 241, 0.12);
+        transform: translate3d(0, -2px, 0);
+      }
+
+      /* ---- FOOTER ---- */
+      .site-footer {
+        border-top: 1px solid var(--border-subtle);
+        background: rgba(17, 24, 39, 0.55);
+        padding: 28px 32px;
+      }
+
+      .footer-inner {
+        max-width: 1200px;
+        margin: 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 16px 28px;
+      }
+
+      .footer-copy {
+        color: var(--text-secondary);
+        font-size: 14px;
+      }
+
+      .footer-nav {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px 22px;
+      }
+
+      .footer-link {
+        background: none;
+        border: none;
+        padding: 4px 2px;
+        font-family: "DM Sans", system-ui, sans-serif;
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--text-secondary);
+        text-decoration: none;
+        cursor: pointer;
+        transition: color 0.2s ease;
+      }
+
+      .footer-link:hover {
+        color: var(--text-primary);
+      }
+
+      /* ---- LAZY-LOADED MODAL STYLES ---- */
       .modal-overlay {
         position: fixed;
         inset: 0;
-        background: rgba(0, 0, 0, 0.8);
+        background: rgba(4, 7, 13, 0.8);
         backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
         z-index: 1000;
         display: flex;
         align-items: center;
         justify-content: center;
+        padding: 16px;
         opacity: 0;
         pointer-events: none;
-        transition: opacity 0.3s;
+        transition: opacity 0.24s ease;
       }
+
       .modal-overlay.active {
         opacity: 1;
-        pointer-events: all;
+        pointer-events: auto;
       }
 
       .modal-box {
-        background: var(--surface);
-        border: 1px solid var(--border);
+        position: relative;
+        background: var(--bg-surface);
+        border: 1px solid var(--border-subtle);
         border-radius: 20px;
-        padding: 40px;
+        padding: 36px 32px 32px;
         width: 100%;
         max-width: 440px;
-        margin: 20px;
-        transform: translateY(30px);
-        transition: transform 0.3s;
+        max-height: calc(100vh - 32px);
+        overflow-y: auto;
+        box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+        transform: translate3d(0, 14px, 0) scale(0.97);
+        opacity: 0;
+        transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.24s ease;
       }
+
       .modal-overlay.active .modal-box {
-        transform: translateY(0);
-      }
-
-      .modal-title {
-        font-size: 26px;
-        font-weight: 800;
-        margin-bottom: 8px;
-      }
-      .modal-sub {
-        color: var(--muted);
-        font-size: 14px;
-        margin-bottom: 28px;
-      }
-
-      .form-group {
-        margin-bottom: 20px;
-      }
-      .form-label {
-        display: block;
-        font-size: 13px;
-        font-weight: 500;
-        color: var(--muted);
-        margin-bottom: 8px;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-      }
-
-      .form-input {
-        width: 100%;
-        background: var(--bg);
-        border: 1px solid var(--border);
-        border-radius: 10px;
-        padding: 12px 16px;
-        color: var(--text);
-        font-family: "DM Sans", sans-serif;
-        font-size: 15px;
-        transition: border-color 0.2s;
-        outline: none;
-      }
-      .form-input:focus {
-        border-color: var(--accent);
-      }
-      .form-input::placeholder {
-        color: var(--muted);
-      }
-
-      .btn-submit {
-        width: 100%;
-        background: linear-gradient(135deg, var(--accent), var(--accent2));
-        border: none;
-        color: white;
-        padding: 14px;
-        border-radius: 10px;
-        font-family: "Syne", sans-serif;
-        font-weight: 700;
-        font-size: 16px;
-        cursor: pointer;
-        transition: all 0.3s;
-        margin-top: 8px;
-      }
-      .btn-submit:hover {
-        transform: translateY(-1px);
-        box-shadow: 0 8px 30px rgba(124, 109, 250, 0.4);
-      }
-      .btn-submit:disabled {
-        opacity: 0.6;
-        cursor: not-allowed;
-        transform: none;
-      }
-
-      .modal-switch {
-        text-align: center;
-        margin-top: 20px;
-        color: var(--muted);
-        font-size: 14px;
-      }
-      .modal-switch a {
-        color: var(--accent);
-        cursor: pointer;
-        text-decoration: none;
-        font-weight: 600;
+        transform: translate3d(0, 0, 0) scale(1);
+        opacity: 1;
       }
 
       .modal-close {
         position: absolute;
         top: 16px;
         right: 16px;
-        background: none;
-        border: none;
-        color: var(--muted);
-        font-size: 22px;
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        background: transparent;
+        border: 1px solid transparent;
+        color: var(--text-secondary);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
         cursor: pointer;
-        padding: 4px;
-        transition: color 0.2s;
+        transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
       }
+
       .modal-close:hover {
-        color: var(--text);
+        color: var(--text-primary);
+        background: var(--bg-elevated);
+        border-color: var(--border-subtle);
       }
-      .modal-box {
+
+      .modal-title {
+        font-size: 26px;
+        font-weight: 800;
+        margin-bottom: 6px;
+        padding-right: 36px;
+        color: var(--text-primary);
+      }
+
+      .modal-sub {
+        color: var(--text-secondary);
+        font-size: 14px;
+        margin-bottom: 24px;
+      }
+
+      .selected-domain-pill {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        background: rgba(99, 102, 241, 0.12);
+        border: 1px solid var(--accent-primary);
+        color: var(--text-primary);
+        padding: 10px 14px;
+        border-radius: 10px;
+        font-size: 13px;
+        margin-bottom: 20px;
+      }
+
+      .selected-domain-pill strong {
+        color: var(--accent-secondary);
+      }
+
+      .pill-clear-btn {
+        background: var(--bg-elevated);
+        border: 1px solid var(--border-subtle);
+        color: var(--text-primary);
+        border-radius: 6px;
+        padding: 3px 10px;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: border-color 0.2s ease, background-color 0.2s ease;
+      }
+      .pill-clear-btn:hover {
+        border-color: var(--accent-hover);
+      }
+
+      .form-group {
+        margin-bottom: 16px;
+      }
+
+      .form-label {
+        display: block;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: 7px;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+      }
+
+      .label-optional {
+        text-transform: none;
+        font-weight: 400;
+        color: var(--text-secondary);
+      }
+
+      .password-wrap {
         position: relative;
       }
 
-      .error-msg {
-        color: var(--error);
-        font-size: 13px;
-        margin-top: 6px;
-        display: none;
+      .form-input {
+        width: 100%;
+        background: var(--bg-base);
+        border: 1px solid var(--border-subtle);
+        border-radius: 10px;
+        padding: 12px 14px;
+        color: var(--text-primary);
+        font-family: "DM Sans", system-ui, sans-serif;
+        font-size: 15px;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
       }
-      .error-msg.show {
+
+      .form-input.has-toggle {
+        padding-right: 44px;
+      }
+
+      .form-input:focus {
+        outline: none;
+        border-color: var(--accent-hover);
+        box-shadow: 0 0 0 3px rgba(129, 140, 248, 0.24);
+      }
+
+      .form-input[aria-invalid="true"] {
+        border-color: var(--status-error);
+      }
+
+      .form-input::placeholder {
+        color: rgba(148, 163, 184, 0.65);
+      }
+
+      .password-toggle {
+        position: absolute;
+        top: 50%;
+        right: 10px;
+        transform: translateY(-50%);
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        background: transparent;
+        border: none;
+        color: var(--text-secondary);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: color 0.2s ease, background-color 0.2s ease;
+      }
+
+      .password-toggle:hover {
+        color: var(--text-primary);
+        background: var(--bg-elevated);
+      }
+
+      .form-select {
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394A3B8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 14px center;
+        padding-right: 40px;
+      }
+
+      .field-error {
+        display: none;
+        color: var(--status-error);
+        font-size: 12px;
+        margin-top: 6px;
+        font-weight: 500;
+      }
+
+      .field-error.show {
         display: block;
       }
 
-      /* ---- DOMAIN GRID ---- */
-      .domains {
-        padding: 0 40px 80px;
-        max-width: 1100px;
-        margin: 0 auto;
+      .status-banner {
+        display: none;
+        background: rgba(34, 211, 238, 0.1);
+        border: 1px solid rgba(34, 211, 238, 0.35);
+        color: var(--accent-secondary);
+        border-radius: 10px;
+        padding: 10px 12px;
+        font-size: 13px;
+        margin-bottom: 12px;
       }
-      .domains h2 {
-        text-align: center;
-        font-size: 36px;
-        font-weight: 800;
-        margin-bottom: 40px;
-        letter-spacing: -1px;
+      .status-banner.show {
+        display: block;
       }
-      .domain-grid {
+
+      .error-banner {
+        display: none;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        background: rgba(244, 63, 94, 0.12);
+        border: 1px solid rgba(244, 63, 94, 0.45);
+        color: #FECDD3;
+        border-radius: 10px;
+        padding: 10px 12px;
+        font-size: 13px;
+        margin-bottom: 12px;
+      }
+      .error-banner.show {
         display: flex;
-        flex-wrap: wrap;
-        gap: 12px;
+      }
+
+      .retry-inline-btn {
+        background: rgba(244, 63, 94, 0.25);
+        border: 1px solid rgba(244, 63, 94, 0.55);
+        color: #FFFFFF;
+        border-radius: 7px;
+        padding: 4px 10px;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        flex-shrink: 0;
+      }
+      .retry-inline-btn:hover {
+        background: rgba(244, 63, 94, 0.4);
+      }
+
+      .btn-submit {
+        width: 100%;
+        background: var(--accent-primary);
+        border: 1px solid rgba(129, 140, 248, 0.35);
+        color: #FFFFFF;
+        padding: 13px 16px;
+        border-radius: 10px;
+        font-family: "Syne", system-ui, sans-serif;
+        font-weight: 700;
+        font-size: 16px;
+        cursor: pointer;
+        transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+        margin-top: 6px;
+        display: inline-flex;
+        align-items: center;
         justify-content: center;
+        gap: 10px;
       }
 
-      .domain-chip {
-        background: var(--surface2);
-        border: 1px solid var(--border);
-        border-radius: 100px;
-        padding: 8px 20px;
-        font-size: 14px;
-        color: var(--muted);
-        transition: all 0.2s;
-      }
-      .domain-chip:hover {
-        border-color: var(--accent);
-        color: var(--accent);
+      .btn-submit:hover:not(:disabled) {
+        background: #5558E6;
+        box-shadow: var(--glow-primary);
+        transform: translate3d(0, -1px, 0);
       }
 
-      /* ---- FOOTER ---- */
-      footer {
-        border-top: 1px solid var(--border);
-        padding: 30px 40px;
+      .btn-submit:disabled {
+        opacity: 0.65;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      .btn-spinner {
+        animation: btnSpin 0.8s linear infinite;
+        flex-shrink: 0;
+      }
+
+      @keyframes btnSpin {
+        to { transform: rotate(360deg); }
+      }
+
+      .modal-switch {
         text-align: center;
-        color: var(--muted);
+        margin-top: 20px;
+        color: var(--text-secondary);
         font-size: 14px;
       }
 
-      @media (max-width: 600px) {
-        nav {
-          padding: 16px 20px;
+      .modal-switch-btn {
+        background: none;
+        border: none;
+        color: var(--accent-hover);
+        cursor: pointer;
+        font-family: inherit;
+        font-size: inherit;
+        font-weight: 600;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+        padding: 2px 4px;
+      }
+
+      .modal-switch-btn:hover {
+        color: var(--accent-secondary);
+      }
+
+      .info-copy {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        font-size: 14px;
+        line-height: 1.65;
+        color: var(--text-secondary);
+      }
+
+      .info-copy strong {
+        color: var(--text-primary);
+      }
+
+      .inline-link {
+        color: var(--accent-secondary);
+        text-underline-offset: 3px;
+        word-break: break-word;
+      }
+
+      /* ---- RESPONSIVE ---- */
+      @media (max-width: 960px) {
+        .feature-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
         }
-        .hero {
-          padding: 40px 20px;
+      }
+
+      @media (max-width: 768px) {
+        .header-nav {
+          padding: 14px 20px;
+        }
+        .stats-row {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 16px;
         }
         .features,
         .domains {
           padding-left: 20px;
           padding-right: 20px;
         }
+        .site-footer {
+          padding: 24px 20px;
+        }
+        .footer-inner {
+          flex-direction: column;
+          align-items: center;
+          text-align: center;
+        }
+        .footer-nav {
+          justify-content: center;
+        }
+      }
+
+      @media (max-width: 600px) {
+        .feature-grid {
+          grid-template-columns: 1fr;
+        }
+        .hero {
+          padding: 44px 16px 40px;
+          min-height: auto;
+        }
+        .header-nav {
+          padding: 12px 16px;
+        }
+        .logo {
+          font-size: 19px;
+          gap: 8px;
+        }
+        .nav-actions {
+          gap: 8px;
+        }
+        .btn-nav {
+          padding: 8px 12px;
+          font-size: 13px;
+        }
+        .cta-group {
+          width: 100%;
+        }
+        .cta-group > button {
+          width: 100%;
+        }
+        .modal-box {
+          padding: 28px 20px 24px;
+        }
+      }
+
+      /* ---- REDUCED MOTION ---- */
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+        .orb {
+          animation: none !important;
+        }
+        .btn-primary-custom,
+        .btn-ghost,
+        .feature-card,
+        .feature-card::before,
+        .domain-chip,
+        .modal-overlay,
+        .modal-box,
+        .btn-submit {
+          transition: none !important;
+        }
+        .btn-spinner {
+          animation-duration: 1.8s;
+        }
       }
     </style>
   </head>
   <body>
-    <div class="orb orb-1"></div>
-    <div class="orb orb-2"></div>
-    <div class="orb orb-3"></div>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <div class="orb orb-1" aria-hidden="true"></div>
+    <div class="orb orb-2" aria-hidden="true"></div>
 
     <div class="page">
-      <!-- NAV -->
-      <nav>
-        <!-- <div class="logo">intelliq<span>AI</span></div> -->
-        <div class="d-flex gap-3">
-          <button
-            class="btn-ghost"
-            style="padding: 10px 20px; font-size: 14px"
-            onclick="openModal('login')"
-          >
-            Log in
-          </button>
-          <button
-            class="btn-primary-custom"
-            style="padding: 10px 20px; font-size: 14px"
-            onclick="openModal('signup')"
-          >
-            Get Started
-          </button>
+      <!-- STICKY HEADER -->
+      <header class="site-header">
+        <nav class="header-nav" aria-label="Primary navigation">
+          <a href="/" class="logo" aria-label="IntelliqAI Home">
+            <svg width="28" height="28" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="navLogoGrad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#6366F1" />
+                  <stop offset="100%" stop-color="#22D3EE" />
+                </linearGradient>
+              </defs>
+              <rect width="64" height="64" rx="16" fill="#111827" />
+              <rect x="2" y="2" width="60" height="60" rx="14" stroke="url(#navLogoGrad)" stroke-width="3" />
+              <path d="M20 20h6v24h-6z" fill="url(#navLogoGrad)" />
+              <path d="M38 19c-6.6 0-11 4.9-11 13s4.4 13 11 13c2.8 0 5.3-.9 7.2-2.6l3.3 3.3 4.2-4.2-3.5-3.5c1.2-1.8 1.8-3.8 1.8-6 0-8.1-4.4-13-13-13zm0 5.5c3.5 0 5.8 2.8 5.8 7.5s-2.3 7.5-5.8 7.5-5.8-2.8-5.8-7.5 2.3-7.5 5.8-7.5z" fill="#F8FAFC" />
+            </svg>
+            <span class="logo-wordmark">intelliq<span>AI</span></span>
+          </a>
+
+          <div class="nav-actions">
+            <button type="button" class="btn-ghost btn-nav" data-open-modal="login">
+              Log in
+            </button>
+            <button type="button" class="btn-primary-custom btn-nav" data-open-modal="signup">
+              Get Started
+            </button>
+          </div>
+        </nav>
+      </header>
+
+      <main id="main-content">
+        <!-- HERO -->
+        <section class="hero" aria-labelledby="heroHeading">
+          <div class="hero-eyebrow">
+            <span class="hero-eyebrow-dot" aria-hidden="true"></span>
+            <span>AI-Powered Technical Mock Interviews</span>
+          </div>
+
+          <h1 id="heroHeading">
+            Master Every<br />
+            <span class="gradient">Technical Interview</span>
+          </h1>
+
+          <p class="hero-desc">
+            Dynamic AI-driven interviews tailored to your domain and skill level.
+            Get real-time feedback, track your progress, and land your dream job.
+          </p>
+
+          <div class="cta-group">
+            <button type="button" class="btn-primary-custom" data-open-modal="signup">
+              <span>Start Practicing Free</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </button>
+            <button type="button" class="btn-ghost" data-open-modal="login">
+              Sign In
+            </button>
+          </div>
+
+          <div class="stats-row" aria-label="Platform highlights">
+            <div class="stat-item">
+              <div class="num">20+</div>
+              <div class="label">Tech Domains</div>
+            </div>
+            <div class="stat-item">
+              <div class="num">4</div>
+              <div class="label">Difficulty Levels</div>
+            </div>
+            <div class="stat-item">
+              <div class="num">&infin;</div>
+              <div class="label">Unique Questions</div>
+            </div>
+            <div class="stat-item">
+              <div class="num">AI</div>
+              <div class="label">Real-time Feedback</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- FEATURES -->
+        <section class="features" id="features" aria-labelledby="featuresHeading">
+          <h2 class="section-heading" id="featuresHeading">
+            Everything You Need to <span class="gradient">Succeed</span>
+          </h2>
+          <p class="section-sub">
+            Comprehensive interview preparation powered by cutting-edge AI
+          </p>
+          <div class="feature-grid" id="featureGrid"></div>
+        </section>
+
+        <!-- DOMAINS -->
+        <section class="domains" id="domains" aria-labelledby="domainsHeading">
+          <h2 class="section-heading" id="domainsHeading">20+ Tech Domains</h2>
+          <p class="section-sub">
+            Pick any domain below to start practicing with tailored questions
+          </p>
+          <div class="domain-grid" id="domainChips"></div>
+        </section>
+      </main>
+
+      <!-- FOOTER -->
+      <footer class="site-footer">
+        <div class="footer-inner">
+          <p class="footer-copy">&copy; 2026 IntelliqAI &middot; BangGang</p>
+          <nav class="footer-nav" aria-label="Footer navigation">
+            <a class="footer-link" href="#features">Features</a>
+            <a class="footer-link" href="#domains">Domains</a>
+            <button type="button" class="footer-link" data-open-info="privacy">Privacy</button>
+            <button type="button" class="footer-link" data-open-info="terms">Terms</button>
+            <button type="button" class="footer-link" data-open-info="contact">Contact</button>
+          </nav>
         </div>
-      </nav>
-
-      <!-- HERO -->
-      <section class="hero">
-        <h1>
-          Master Every<br />
-          <span class="gradient">Technical Interview</span>
-        </h1>
-        <p>
-          Dynamic AI-driven interviews tailored to your domain and skill level.
-          Get real-time feedback, track your progress, and land your dream job.
-        </p>
-        <div class="cta-group">
-          <button class="btn-primary-custom" onclick="openModal('signup')">
-            Start Practicing Free →
-          </button>
-          <button class="btn-ghost" onclick="openModal('login')">
-            Sign In
-          </button>
-        </div>
-
-        <div class="stats-row">
-          <div class="stat-item">
-            <div class="num">20+</div>
-            <div class="label">Tech Domains</div>
-          </div>
-          <div class="stat-item">
-            <div class="num">4</div>
-            <div class="label">Difficulty Levels</div>
-          </div>
-          <div class="stat-item">
-            <div class="num">∞</div>
-            <div class="label">Unique Questions</div>
-          </div>
-          <div class="stat-item">
-            <div class="num">AI</div>
-            <div class="label">Real-time Feedback</div>
-          </div>
-        </div>
-      </section>
-
-      <!-- FEATURES -->
-      <section class="features">
-        <h2>Everything You Need to <span class="gradient">Succeed</span></h2>
-        <p class="sub">
-          Comprehensive interview preparation powered by cutting-edge AI
-        </p>
-        <div class="feature-grid">
-          <div class="feature-card">
-            <div
-              class="feature-icon"
-              style="background: rgba(124, 109, 250, 0.1)"
-            >
-              🤖
-            </div>
-            <h3>Dynamic AI Questions</h3>
-            <p>
-              Claude AI generates unique, never-repeated questions every
-              session. No two interviews are the same.
-            </p>
-          </div>
-          <div class="feature-card">
-            <div
-              class="feature-icon"
-              style="background: rgba(232, 121, 249, 0.1)"
-            >
-              📊
-            </div>
-            <h3>Performance Analytics</h3>
-            <p>
-              Track your progress over time with detailed charts, scores per
-              domain, and improvement trends.
-            </p>
-          </div>
-          <div class="feature-card">
-            <div
-              class="feature-icon"
-              style="background: rgba(34, 211, 238, 0.1)"
-            >
-              🎯
-            </div>
-            <h3>Instant Feedback</h3>
-            <p>
-              Get detailed, actionable feedback on every answer with strengths,
-              weaknesses, and correct explanations.
-            </p>
-          </div>
-          <div class="feature-card">
-            <div
-              class="feature-icon"
-              style="background: rgba(16, 185, 129, 0.1)"
-            >
-              📹
-            </div>
-            <h3>Camera Practice</h3>
-            <p>
-              Enable your webcam to simulate real interview conditions and
-              practice body language simultaneously.
-            </p>
-          </div>
-          <div class="feature-card">
-            <div
-              class="feature-icon"
-              style="background: rgba(249, 115, 22, 0.1)"
-            >
-              🎓
-            </div>
-            <h3>Multi-Domain Support</h3>
-            <p>
-              From JavaScript and Python to System Design and ML — we cover
-              every technical domain.
-            </p>
-          </div>
-          <div class="feature-card">
-            <div
-              class="feature-icon"
-              style="background: rgba(245, 158, 11, 0.1)"
-            >
-              📁
-            </div>
-            <h3>Interview History</h3>
-            <p>
-              Review every past interview in detail — questions, your answers,
-              feedback, and score breakdown.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <!-- DOMAINS -->
-      <section class="domains">
-        <h2>20+ Tech Domains</h2>
-        <div class="domain-grid" id="domainChips"></div>
-      </section>
-
-      <footer>
-        <p>© 2025 IntelliqAI · BangGang · All rights reserved</p>
       </footer>
     </div>
 
-    <!-- LOGIN MODAL -->
-    <div class="modal-overlay" id="loginModal">
-      <div class="modal-box">
-        <button class="modal-close" onclick="closeModal('login')">✕</button>
-        <div class="modal-title">Welcome back</div>
-        <div class="modal-sub">Sign in to continue your practice</div>
-        <div class="form-group">
-          <label class="form-label">Email</label>
-          <input
-            class="form-input"
-            type="email"
-            id="loginEmail"
-            placeholder="you@example.com"
-          />
-        </div>
-        <div class="form-group">
-          <label class="form-label">Password</label>
-          <input
-            class="form-input"
-            type="password"
-            id="loginPassword"
-            placeholder="Your password"
-          />
-        </div>
-        <div class="error-msg" id="loginError"></div>
-        <button class="btn-submit" id="loginBtn" onclick="handleLogin()">
-          Sign In
-        </button>
-        <div class="modal-switch">
-          Don't have an account?
-          <a onclick="switchModal('login', 'signup')">Create one</a>
-        </div>
-      </div>
-    </div>
-
-    <!-- SIGNUP MODAL -->
-    <div class="modal-overlay" id="signupModal">
-      <div class="modal-box">
-        <button class="modal-close" onclick="closeModal('signup')">✕</button>
-        <div class="modal-title">Create account</div>
-        <div class="modal-sub">
-          Join thousands of developers practicing smarter
-        </div>
-        <div class="form-group">
-          <label class="form-label">Full Name</label>
-          <input
-            class="form-input"
-            type="text"
-            id="signupName"
-            placeholder="John Doe"
-          />
-        </div>
-        <div class="form-group">
-          <label class="form-label">Email</label>
-          <input
-            class="form-input"
-            type="email"
-            id="signupEmail"
-            placeholder="you@example.com"
-          />
-        </div>
-        <div class="form-group">
-          <label class="form-label">Password</label>
-          <input
-            class="form-input"
-            type="password"
-            id="signupPassword"
-            placeholder="Min. 6 characters"
-          />
-        </div>
-        <div class="error-msg" id="signupError"></div>
-        <button class="btn-submit" id="signupBtn" onclick="handleSignup()">
-          Create Account
-        </button>
-        <div class="modal-switch">
-          Already have an account?
-          <a onclick="switchModal('signup', 'login')">Sign in</a>
-        </div>
-      </div>
-    </div>
+    <!-- Lazy-loaded modals mount here -->
+    <div id="modalRoot"></div>
 
     <script src="./api.js"></script>
     <script>
-      // Redirect if already logged in
-      if (Auth.isLoggedIn()) {
-        window.location.href = "dashboard.html";
-      }
+      (function () {
+        if (window.Auth && Auth.isLoggedIn()) {
+          window.location.href = 'dashboard.html';
+          return;
+        }
 
-      // Render domain chips
-      const domains = [
-        "JavaScript",
-        "Python",
-        "Java",
-        "C++",
-        "React",
-        "Node.js",
-        "Data Structures",
-        "Algorithms",
-        "System Design",
-        "Database",
-        "Machine Learning",
-        "DevOps",
-        "Cybersecurity",
-        "PHP",
-        "TypeScript",
-        "Vue.js",
-        "Angular",
-        "MongoDB",
-        "SQL",
-        "AWS",
-        "Docker",
-      ];
-      const grid = document.getElementById("domainChips");
-      domains.forEach((d) => {
-        const chip = document.createElement("div");
-        chip.className = "domain-chip";
-        chip.textContent = d;
-        grid.appendChild(chip);
-      });
+        const FEATURES = Object.freeze([
+          {
+            title: 'Dynamic AI Questions',
+            description:
+              'Claude AI generates unique, never-repeated questions every session. No two interviews are the same.',
+            icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a4 4 0 0 1 4 4v2h2a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2V6a4 4 0 0 1 4-4z"/><circle cx="9" cy="13" r="1"/><circle cx="15" cy="13" r="1"/><path d="M9 17h6"/></svg>'
+          },
+          {
+            title: 'Performance Analytics',
+            description:
+              'Track your progress over time with detailed charts, scores per domain, and improvement trends.',
+            icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>'
+          },
+          {
+            title: 'Instant Feedback',
+            description:
+              'Get detailed, actionable feedback on every answer with strengths, weaknesses, and correct explanations.',
+            icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>'
+          },
+          {
+            title: 'Camera Practice',
+            description:
+              'Enable your webcam to simulate real interview conditions and practice body language simultaneously.',
+            icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>'
+          },
+          {
+            title: 'Multi-Domain Support',
+            description:
+              'From JavaScript and Python to System Design and ML — we cover every technical domain.',
+            icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>'
+          },
+          {
+            title: 'Interview History',
+            description:
+              'Review every past interview in detail — questions, your answers, feedback, and score breakdown.',
+            icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>'
+          }
+        ]);
 
-      function openModal(type) {
-        document.getElementById(`${type}Modal`).classList.add("active");
-      }
+        let cachedFeaturesRendered = false;
+        let cachedDomainsRendered = false;
 
-      function closeModal(type) {
-        document.getElementById(`${type}Modal`).classList.remove("active");
-      }
+        function renderFeaturesOnce() {
+          if (cachedFeaturesRendered) return;
+          const grid = document.getElementById('featureGrid');
+          if (!grid) return;
 
-      function switchModal(from, to) {
-        closeModal(from);
-        setTimeout(() => openModal(to), 200);
-      }
+          const frag = document.createDocumentFragment();
+          for (const item of FEATURES) {
+            const card = document.createElement('article');
+            card.className = 'feature-card';
 
-      // Close on overlay click
-      document.querySelectorAll(".modal-overlay").forEach((overlay) => {
-        overlay.addEventListener("click", (e) => {
-          if (e.target === overlay) overlay.classList.remove("active");
+            const iconWrap = document.createElement('div');
+            iconWrap.className = 'feature-icon';
+            iconWrap.innerHTML = item.icon;
+
+            const title = document.createElement('h3');
+            title.textContent = item.title;
+
+            const desc = document.createElement('p');
+            desc.textContent = item.description;
+
+            card.append(iconWrap, title, desc);
+            frag.appendChild(card);
+          }
+          grid.appendChild(frag);
+          cachedFeaturesRendered = true;
+        }
+
+        function renderDomainsOnce() {
+          if (cachedDomainsRendered) return;
+          const grid = document.getElementById('domainChips');
+          if (!grid) return;
+
+          const domains = window.TECH_DOMAINS || [];
+          const frag = document.createDocumentFragment();
+          for (const domain of domains) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'domain-chip';
+            btn.dataset.domain = domain;
+            btn.setAttribute('aria-label', `Start practicing ${domain} interview`);
+            btn.textContent = domain;
+            frag.appendChild(btn);
+          }
+          grid.appendChild(frag);
+          cachedDomainsRendered = true;
+        }
+
+        renderFeaturesOnce();
+        renderDomainsOnce();
+
+        let modalModulePromise = null;
+        function loadAuthModalModule() {
+          if (!modalModulePromise) {
+            modalModulePromise = import('./js/auth-modal.js');
+          }
+          return modalModulePromise;
+        }
+
+        document.addEventListener('click', async (e) => {
+          const modalTrigger = e.target.closest('[data-open-modal]');
+          if (modalTrigger) {
+            const type = modalTrigger.dataset.openModal;
+            const mod = await loadAuthModalModule();
+            mod.openModal(type);
+            return;
+          }
+
+          const domainChip = e.target.closest('.domain-chip[data-domain]');
+          if (domainChip) {
+            const domain = domainChip.dataset.domain;
+            const mod = await loadAuthModalModule();
+            mod.openModal('signup', { domain });
+            return;
+          }
+
+          const infoTrigger = e.target.closest('[data-open-info]');
+          if (infoTrigger) {
+            const topic = infoTrigger.dataset.openInfo;
+            const mod = await loadAuthModalModule();
+            mod.openInfoModal(topic);
+          }
         });
-      });
-
-      // Enter key support
-      document
-        .getElementById("loginPassword")
-        .addEventListener("keydown", (e) => e.key === "Enter" && handleLogin());
-      document
-        .getElementById("signupPassword")
-        .addEventListener(
-          "keydown",
-          (e) => e.key === "Enter" && handleSignup(),
-        );
-
-      async function handleLogin() {
-        const email = document.getElementById("loginEmail").value.trim();
-        const password = document.getElementById("loginPassword").value;
-        const errEl = document.getElementById("loginError");
-        const btn = document.getElementById("loginBtn");
-
-        errEl.classList.remove("show");
-
-        if (!email || !password) {
-          errEl.textContent = "Please fill in all fields";
-          errEl.classList.add("show");
-          return;
-        }
-
-        btn.disabled = true;
-        btn.textContent = "Signing in...";
-
-        try {
-          const data = await apiRequest("/auth/login", {
-            method: "POST",
-            body: JSON.stringify({ email, password }),
-          });
-
-          Auth.setToken(data.token);
-          Auth.setUser(data.user);
-          showToast("Welcome back! Redirecting...", "success");
-          setTimeout(() => (window.location.href = "dashboard.html"), 1000);
-        } catch (error) {
-          errEl.textContent = error.message;
-          errEl.classList.add("show");
-          btn.disabled = false;
-          btn.textContent = "Sign In";
-        }
-      }
-
-      async function handleSignup() {
-        const name = document.getElementById("signupName").value.trim();
-        const email = document.getElementById("signupEmail").value.trim();
-        const password = document.getElementById("signupPassword").value;
-        const errEl = document.getElementById("signupError");
-        const btn = document.getElementById("signupBtn");
-
-        errEl.classList.remove("show");
-
-        if (!name || !email || !password) {
-          errEl.textContent = "Please fill in all fields";
-          errEl.classList.add("show");
-          return;
-        }
-
-        if (password.length < 6) {
-          errEl.textContent = "Password must be at least 6 characters";
-          errEl.classList.add("show");
-          return;
-        }
-
-        btn.disabled = true;
-        btn.textContent = "Creating account...";
-
-        try {
-          const data = await apiRequest("/auth/register", {
-            method: "POST",
-            body: JSON.stringify({ name, email, password }),
-          });
-
-          Auth.setToken(data.token);
-          Auth.setUser(data.user);
-          showToast("Account created! Welcome to IntelliqAI!", "success");
-          setTimeout(() => (window.location.href = "dashboard.html"), 1000);
-        } catch (error) {
-          errEl.textContent = error.message;
-          errEl.classList.add("show");
-          btn.disabled = false;
-          btn.textContent = "Create Account";
-        }
-      }
+      })();
     </script>
   </body>
 </html>
