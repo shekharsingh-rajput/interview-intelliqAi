@@ -8,7 +8,7 @@
     { "source": "/interview.html", "destination": "/pages/interview.html" },
     { "source": "/api.js", "destination": "/pages/api.js" },
     { "source": "/js/:path*", "destination": "/pages/js/:path*" },
-    { "source": "/((?!assets/|pages/|favicon\\.svg).*)", "destination": "/index.html" }
+    { "source": "/((?!api/|assets/|pages/|favicon\\.svg).*)", "destination": "/index.html" }
   ],
   "headers": [
     {

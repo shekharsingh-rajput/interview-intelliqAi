@@ -110,6 +110,7 @@ function getMailThroughputStats() {
   return {
     environment: rateCfg.environment,
     smtpConfigured: Boolean(process.env.SMTP_USER && process.env.SMTP_PASS),
+    relayConfigured: Boolean(process.env.MAIL_RELAY_URL),
     configuredMaxPerSecond: rateCfg.configuredMaxPerSecond,
     rateLimit: rateCfg.rateLimit,
     rateDeltaMs: rateCfg.rateDelta,
@@ -125,12 +126,43 @@ function getMailThroughputStats() {
 }
 
 async function verifyMailConnection() {
+  if (process.env.MAIL_RELAY_URL) {
+    const fetch = (await import('node-fetch')).default;
+    const res = await fetch(String(process.env.MAIL_RELAY_URL).trim());
+    const data = await res.json();
+    return {
+      ok: Boolean(data.ok),
+      mode: 'vercel-nodemailer-relay',
+      ...data
+    };
+  }
+
   const transporter = createTransporter();
   if (!process.env.SMTP_USER || !process.env.SMTP_PASS) {
     return { ok: false, reason: 'SMTP_USER or SMTP_PASS is missing' };
   }
   await transporter.verify();
-  return { ok: true, host: String(process.env.SMTP_HOST || 'smtp.gmail.com').trim(), port: Number(String(process.env.SMTP_PORT || '').trim()) || 587 };
+  return { ok: true, mode: 'direct-smtp', host: String(process.env.SMTP_HOST || 'smtp.gmail.com').trim(), port: Number(String(process.env.SMTP_PORT || '').trim()) || 587 };
+}
+
+async function sendViaVercelRelay({ to, subject, text, html }) {
+  const fetch = (await import('node-fetch')).default;
+  const response = await fetch(String(process.env.MAIL_RELAY_URL).trim(), {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-mail-secret': String(process.env.MAIL_RELAY_SECRET || '').trim()
+    },
+    body: JSON.stringify({ to, subject, text, html })
+  });
+
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok || !data.success) {
+    const err = new Error(data.message || `Mail relay failed with status ${response.status}`);
+    err.code = data.code || `HTTP_${response.status}`;
+    throw err;
+  }
+  return data;
 }
 
 async function sendPasswordResetOtp({ to, name, otp, expiresMinutes = 10 }) {
@@ -162,18 +194,25 @@ async function sendPasswordResetOtp({ to, name, otp, expiresMinutes = 10 }) {
 
   const text = `Hi ${firstName},\n\nYour IntelliqAI password reset OTP is: ${otp}\nThis code expires in ${expiresMinutes} minutes.\n\nIf you didn't request this, you can safely ignore this email.`;
 
+  const subject = `${otp} is your IntelliqAI password reset OTP`;
+
   try {
-    const info = await transporter.sendMail({
-      from: fromAddress,
-      to,
-      subject: `${otp} is your IntelliqAI password reset OTP`,
-      text,
-      html
-    });
+    let info;
+    if (process.env.MAIL_RELAY_URL) {
+      info = await sendViaVercelRelay({ to, subject, text, html });
+    } else {
+      info = await transporter.sendMail({
+        from: fromAddress,
+        to,
+        subject,
+        text,
+        html
+      });
+    }
 
     pruneAndRecordSuccess();
 
-    if (!process.env.SMTP_USER || !process.env.SMTP_PASS) {
+    if (!process.env.MAIL_RELAY_URL && (!process.env.SMTP_USER || !process.env.SMTP_PASS)) {
       console.log(`📧 [DEV MAIL FALLBACK] Password reset OTP for ${to}: ${otp}`);
     }
 
