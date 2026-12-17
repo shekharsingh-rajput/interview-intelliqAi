@@ -1,0 +1,83 @@
+/* ==========================================================================
+   IntelliqAI Design Tokens — Warm Ceramic & Printed Paper System
+   ========================================================================== */
+
+:root {
+  /* Color Palette */
+  --paper: #F4EFE6;
+  --linen: #E9E0D0;
+  --ink: #201B16;
+  --ink-soft: #5B5249;
+  --clay: #B5573B;
+  --clay-deep: #96442C;
+  --moss: #5F6E4F;
+  --ochre: #C9963F;
+  --dusk: #34415A;
+
+  /* Typography */
+  --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* Fluid Type Scale */
+  --text-hero: clamp(2.5rem, 5.6vw, 4.75rem);
+  --text-h2: clamp(1.85rem, 3.6vw, 2.85rem);
+  --text-h3: 1.25rem;
+  --text-body: clamp(1rem, 1.3vw, 1.125rem);
+  --text-sm: 0.9375rem;
+  --text-xs: 0.8125rem;
+
+  /* Spacing & Radii */
+  --space-section: clamp(4.5rem, 8vw, 7rem);
+  --radius-glass: 24px;
+  --radius-pill: 9999px;
+
+  /* Tactile Glassmorphism */
+  --glass-bg: rgba(255, 255, 255, 0.22);
+  --glass-bg-strong: rgba(255, 255, 255, 0.36);
+  --glass-border: rgba(255, 255, 255, 0.35);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.52);
+  --shadow-warm: 0 20px 60px rgba(60, 40, 20, 0.12);
+  --shadow-clay-glow: 0 14px 36px rgba(181, 87, 59, 0.22);
+}
+
+/* Tactile Glass Utilities */
+.glass-panel {
+  background: var(--glass-bg);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-glass);
+  box-shadow: var(--glass-highlight), var(--shadow-warm);
+}
+
+.glass-nav {
+  background: rgba(244, 239, 230, 0.42);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.45);
+  box-shadow: inset 0 -1px 0 rgba(32, 27, 22, 0.06), 0 10px 30px rgba(60, 40, 20, 0.07);
+}
+
+/* Fallback for browsers without backdrop-filter */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-panel {
+    background: rgba(233, 224, 208, 0.94);
+    border-color: rgba(32, 27, 22, 0.14);
+  }
+  .glass-nav {
+    background: rgba(244, 239, 230, 0.96);
+    border-bottom-color: rgba(32, 27, 22, 0.14);
+  }
+}
+
+/* Lighter blur on mobile viewports to keep scroll 60fps */
+@media (max-width: 767px) {
+  .glass-panel {
+    backdrop-filter: blur(10px) saturate(120%);
+    -webkit-backdrop-filter: blur(10px) saturate(120%);
+  }
+  .glass-nav {
+    backdrop-filter: blur(10px) saturate(120%);
+    -webkit-backdrop-filter: blur(10px) saturate(120%);
+  }
+}

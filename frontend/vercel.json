@@ -1,24 +1,24 @@
 {
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
   "rewrites": [
-    { "source": "/", "destination": "/pages/index.html" },
-    { "source": "/index.html", "destination": "/pages/index.html" },
     { "source": "/dashboard", "destination": "/pages/dashboard.html" },
     { "source": "/dashboard.html", "destination": "/pages/dashboard.html" },
     { "source": "/interview", "destination": "/pages/interview.html" },
     { "source": "/interview.html", "destination": "/pages/interview.html" },
     { "source": "/api.js", "destination": "/pages/api.js" },
-    { "source": "/favicon.svg", "destination": "/pages/favicon.svg" },
-    { "source": "/js/:path*", "destination": "/pages/js/:path*" }
+    { "source": "/js/:path*", "destination": "/pages/js/:path*" },
+    { "source": "/(.*)", "destination": "/index.html" }
   ],
   "headers": [
     {
-      "source": "/pages/js/(.*)",
+      "source": "/assets/(.*)",
       "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
       ]
     },
     {
-      "source": "/pages/(api\\.js|favicon\\.svg)",
+      "source": "/pages/(.*)",
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }
       ]
