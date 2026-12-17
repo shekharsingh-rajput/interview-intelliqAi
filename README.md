@@ -96,48 +96,6 @@ npm run dev
 Frontend runs on: `http://localhost:3000`
 
 ---
-
-## 🐳 Docker Deployment (Recommended for Production)
-
-### 1. Create environment file
-
-```bash
-# In project root, create .env
-cat > .env << EOF
-JWT_SECRET=your_super_secret_jwt_key_min_32_chars
-ANTHROPIC_API_KEY=sk-ant-...
-FRONTEND_URL=http://your-domain.com
-EOF
-```
-
-### 2. Build and run
-
-```bash
-docker-compose up -d --build
-```
-
-Services:
-- Frontend (Nginx): `http://localhost:3000`
-- Backend (Express): `http://localhost:5000`
-- MongoDB: `localhost:27017`
-
-### 3. View logs
-
-```bash
-docker-compose logs -f backend
-docker-compose logs -f frontend
-```
-
-### 4. Stop
-
-```bash
-docker-compose down
-# To also remove database volume:
-docker-compose down -v
-```
-
----
-
 ## ☁️ Cloud Deployment
 
 ### Backend → Railway / Render / Fly.io
