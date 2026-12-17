@@ -93,14 +93,6 @@ export default function Hero({ onOpenAuth }) {
       <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-10">
         {/* Left Copy Column */}
         <div className="lg:col-span-7">
-          <div
-            data-hero-fade
-            className="mb-6 inline-flex items-center gap-2.5 rounded-full border border-ink/15 bg-white/35 px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-ink-soft"
-          >
-            <span className="h-2 w-2 rounded-full bg-clay" aria-hidden="true" />
-            <span>AI-Powered Technical Mock Interviews</span>
-          </div>
-
           <h1
             id="hero-heading"
             className="font-display text-[2.6rem] font-semibold leading-[1.05] tracking-tight text-ink sm:text-6xl lg:text-[4.35rem]"
@@ -172,12 +164,9 @@ export default function Hero({ onOpenAuth }) {
             style={{ transformStyle: 'preserve-3d', willChange: 'transform' }}
           >
             <div className="flex items-center justify-between gap-2 border-b border-ink/10 pb-4">
-              <div className="flex items-center gap-2">
-                <span className="h-2.5 w-2.5 rounded-full bg-moss" aria-hidden="true" />
-                <span className="text-xs font-semibold uppercase tracking-wider text-ink-soft">
-                  Live Session Preview
-                </span>
-              </div>
+              <span className="text-xs font-semibold uppercase tracking-wider text-ink-soft">
+                Live Session Preview
+              </span>
               <span className="rounded-full bg-linen/90 px-3 py-1 text-xs font-semibold text-ink">
                 System Design · Advanced
               </span>
