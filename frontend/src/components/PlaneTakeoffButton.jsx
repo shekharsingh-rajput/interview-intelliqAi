@@ -8,8 +8,10 @@ export default function PlaneTakeoffButton({
   ...rest
 }) {
   const btnRef = useRef(null);
+  const labelRef = useRef(null);
   const planeRef = useRef(null);
   const tlRef = useRef(null);
+  const clickLockRef = useRef(false);
 
   useEffect(() => {
     return () => {
@@ -17,55 +19,89 @@ export default function PlaneTakeoffButton({
     };
   }, []);
 
-  const triggerTakeoff = (e) => {
-    if (e?.pointerType === 'touch') return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const runTakeoff = ({ onDone, duration = 0.52 } = {}) => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      onDone?.();
+      return;
+    }
 
     const btn = btnRef.current;
+    const label = labelRef.current;
     const plane = planeRef.current;
-    if (!btn || !plane) return;
+    if (!btn || !label || !plane) {
+      onDone?.();
+      return;
+    }
 
     const width = btn.offsetWidth || 160;
 
     tlRef.current?.kill();
     tlRef.current = gsap
-      .timeline()
+      .timeline({
+        onComplete: () => {
+          clickLockRef.current = false;
+          gsap.set(plane, { opacity: 0, x: -28 });
+          gsap.to(label, { opacity: 1, duration: 0.16, ease: 'power1.out' });
+          onDone?.();
+        }
+      })
+      .to(label, {
+        opacity: 0,
+        duration: 0.12,
+        ease: 'power1.out'
+      })
       .fromTo(
         plane,
-        { x: -14, y: 12, rotation: 8, scale: 0.78, opacity: 0 },
+        { x: -28, y: 0, rotation: 0, opacity: 1 },
         {
-          x: width * 0.38,
-          y: 2,
-          rotation: -6,
-          scale: 1,
+          x: width + 28,
+          y: 0,
+          rotation: 0,
           opacity: 1,
-          duration: 0.28,
-          ease: 'power1.in'
-        }
-      )
-      .to(plane, {
-        x: width + 28,
-        y: -36,
-        rotation: -24,
-        scale: 1.08,
-        opacity: 0,
-        duration: 0.56,
-        ease: 'power2.out'
-      });
+          duration,
+          ease: 'power2.inOut'
+        },
+        0.04
+      );
+  };
+
+  const handlePointerEnter = (e) => {
+    if (e?.pointerType === 'touch' || clickLockRef.current) return;
+    runTakeoff({ duration: 0.55 });
+  };
+
+  const handleClick = (e) => {
+    if (clickLockRef.current) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      onClick?.(e);
+      return;
+    }
+
+    clickLockRef.current = true;
+    runTakeoff({
+      duration: 0.44,
+      onDone: () => onClick?.(e)
+    });
   };
 
   return (
     <button
       ref={btnRef}
       type="button"
-      onClick={onClick}
-      onPointerEnter={triggerTakeoff}
-      className={`relative overflow-visible ${className}`}
+      onClick={handleClick}
+      onPointerEnter={handlePointerEnter}
+      className={`relative overflow-hidden ${className}`}
       {...rest}
     >
-      {children}
+      <span
+        ref={labelRef}
+        className="inline-flex items-center justify-center gap-2.5"
+        style={{ willChange: 'opacity' }}
+      >
+        {children}
+      </span>
 
-      {/* Takeoff airplane overlay */}
+      {/* Straight runway airplane overlay */}
       <span
         ref={planeRef}
         aria-hidden="true"
@@ -78,19 +114,17 @@ export default function PlaneTakeoffButton({
           viewBox="0 0 24 24"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
-          style={{ filter: 'drop-shadow(0 4px 8px rgba(32, 27, 22, 0.24))' }}
         >
           <path
-            d="M22 12L3 3.5L6.8 11.2L14.5 12L6.8 12.8L3 20.5L22 12Z"
+            d="M22 12L3 4L6.8 11.2L14.5 12L6.8 12.8L3 20L22 12Z"
             fill="#F4EFE6"
             stroke="#201B16"
-            strokeWidth="1.4"
+            strokeWidth="1.2"
             strokeLinejoin="round"
           />
           <path
-            d="M6.8 12L14.5 12L3 20.5L6.8 12Z"
+            d="M6.8 12L14.5 12L3 20L6.8 12Z"
             fill="#C9963F"
-            fillOpacity="0.85"
           />
         </svg>
       </span>
