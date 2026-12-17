@@ -8,9 +8,15 @@
     { "source": "/interview.html", "destination": "/pages/interview.html" },
     { "source": "/api.js", "destination": "/pages/api.js" },
     { "source": "/js/:path*", "destination": "/pages/js/:path*" },
-    { "source": "/(.*)", "destination": "/index.html" }
+    { "source": "/((?!assets/|pages/|favicon\\.svg).*)", "destination": "/index.html" }
   ],
   "headers": [
+    {
+      "source": "/(index\\.html)?",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-cache, must-revalidate" }
+      ]
+    },
     {
       "source": "/assets/(.*)",
       "headers": [
