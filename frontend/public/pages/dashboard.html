@@ -615,7 +615,7 @@
       const filter = document.getElementById('historyDomainFilter');
       const frag = document.createDocumentFragment();
 
-      (window.TECH_DOMAINS || []).forEach((d) => {
+      (window.TECH_DOMAINS || (typeof TECH_DOMAINS !== 'undefined' ? TECH_DOMAINS : [])).forEach((d) => {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'domain-btn';

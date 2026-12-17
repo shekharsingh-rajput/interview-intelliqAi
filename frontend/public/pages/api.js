@@ -28,6 +28,7 @@ const TECH_DOMAINS = Object.freeze([
   'AWS',
   'Docker'
 ]);
+window.TECH_DOMAINS = TECH_DOMAINS;
 
 const PREFERRED_DOMAIN_KEY = 'ip_preferred_domain';
 
