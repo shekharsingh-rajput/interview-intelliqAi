@@ -22,6 +22,23 @@ const userSchema = new mongoose.Schema({
     minlength: [6, 'Password must be at least 6 characters'],
     select: false
   },
+  resetPasswordOtpHash: {
+    type: String,
+    select: false
+  },
+  resetPasswordOtpExpires: {
+    type: Date,
+    select: false
+  },
+  resetPasswordOtpAttempts: {
+    type: Number,
+    default: 0,
+    select: false
+  },
+  resetPasswordLastSentAt: {
+    type: Date,
+    select: false
+  },
   avatar: {
     type: String,
     default: null

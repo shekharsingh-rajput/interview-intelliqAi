@@ -8,6 +8,7 @@ const path = require('path');
 
 const authRoutes = require('./routes/auth');
 const interviewRoutes = require('./routes/interviews');
+const { getMailThroughputStats } = require('./utils/mailer');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -61,7 +62,8 @@ app.get('/api/health', (req, res) => {
   res.json({ 
     success: true, 
     message: 'Interview Platform API is running',
-    environment: process.env.NODE_ENV,
+    environment: process.env.NODE_ENV || 'development',
+    mail: getMailThroughputStats(),
     timestamp: new Date().toISOString()
   });
 });
