@@ -16,7 +16,8 @@ const mailMetrics = {
   totalFailed: 0,
   peakPerSecond: 0,
   sentTimestamps: [],
-  lastSentAt: null
+  lastSentAt: null,
+  lastError: null
 };
 
 let cachedTransporter = null;
@@ -57,11 +58,14 @@ function createTransporter() {
     return cachedTransporter;
   }
 
-  const port = Number(process.env.SMTP_PORT) || 587;
-  const secure = process.env.SMTP_SECURE === 'true' || port === 465;
+  const port = Number(String(process.env.SMTP_PORT || '').trim()) || 587;
+  const secure = String(process.env.SMTP_SECURE || '').trim().toLowerCase() === 'true' || port === 465;
+  const host = String(process.env.SMTP_HOST || 'smtp.gmail.com').trim();
+  const user = String(process.env.SMTP_USER || '').trim();
+  const pass = String(process.env.SMTP_PASS || '').replace(/\s+/g, '');
 
   cachedTransporter = nodemailer.createTransport({
-    host: process.env.SMTP_HOST || 'smtp.gmail.com',
+    host,
     port,
     secure,
     pool: true,
@@ -69,9 +73,12 @@ function createTransporter() {
     maxMessages: Infinity,
     rateDelta,
     rateLimit,
+    connectionTimeout: 8000,
+    greetingTimeout: 8000,
+    socketTimeout: 10000,
     auth: {
-      user: process.env.SMTP_USER,
-      pass: process.env.SMTP_PASS
+      user,
+      pass
     }
   });
 
@@ -112,8 +119,18 @@ function getMailThroughputStats() {
     peakEmailsPerSecond: mailMetrics.peakPerSecond,
     totalSent: mailMetrics.totalSent,
     totalFailed: mailMetrics.totalFailed,
-    lastSentAt: mailMetrics.lastSentAt
+    lastSentAt: mailMetrics.lastSentAt,
+    lastError: mailMetrics.lastError
   };
+}
+
+async function verifyMailConnection() {
+  const transporter = createTransporter();
+  if (!process.env.SMTP_USER || !process.env.SMTP_PASS) {
+    return { ok: false, reason: 'SMTP_USER or SMTP_PASS is missing' };
+  }
+  await transporter.verify();
+  return { ok: true, host: String(process.env.SMTP_HOST || 'smtp.gmail.com').trim(), port: Number(String(process.env.SMTP_PORT || '').trim()) || 587 };
 }
 
 async function sendPasswordResetOtp({ to, name, otp, expiresMinutes = 10 }) {
@@ -163,6 +180,7 @@ async function sendPasswordResetOtp({ to, name, otp, expiresMinutes = 10 }) {
     return info;
   } catch (error) {
     mailMetrics.totalFailed += 1;
+    mailMetrics.lastError = `${error.code || 'ERR'}: ${error.message}`;
     throw error;
   }
 }
@@ -171,5 +189,6 @@ module.exports = {
   ENV_MAIL_RATE_DEFAULTS,
   getMailRateConfig,
   getMailThroughputStats,
+  verifyMailConnection,
   sendPasswordResetOtp
 };

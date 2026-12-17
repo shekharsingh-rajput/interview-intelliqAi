@@ -5,7 +5,7 @@ const rateLimit = require('express-rate-limit');
 const { body, validationResult } = require('express-validator');
 const User = require('../models/User');
 const { protect } = require('../middleware/auth');
-const { sendPasswordResetOtp, getMailThroughputStats } = require('../utils/mailer');
+const { sendPasswordResetOtp, getMailThroughputStats, verifyMailConnection } = require('../utils/mailer');
 
 const router = express.Router();
 
@@ -265,6 +265,20 @@ router.get('/mail-stats', (req, res) => {
     success: true,
     mail: getMailThroughputStats()
   });
+});
+
+// GET /api/auth/mail-verify
+router.get('/mail-verify', async (req, res) => {
+  try {
+    const result = await verifyMailConnection();
+    res.json({ success: true, ...result });
+  } catch (error) {
+    res.status(502).json({
+      success: false,
+      code: error.code || null,
+      message: error.message
+    });
+  }
 });
 
 // GET /api/auth/me
