@@ -238,7 +238,7 @@ export default function AuthModal({
                   setName(e.target.value);
                   clearErrorFor('name');
                 }}
-                placeholder="Alex Rivera"
+                placeholder="Full name"
                 aria-invalid={Boolean(fieldErrors.name)}
                 className="mt-1.5 w-full rounded-xl border border-ink/15 bg-white/75 px-3.5 py-2.5 text-ink placeholder:text-ink-soft/60 focus:border-clay focus:outline-none"
               />
