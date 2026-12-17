@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import PlaneTakeoffButton from './PlaneTakeoffButton';
 
 export default function Nav({ onOpenAuth }) {
   const [scrolled, setScrolled] = useState(false);
@@ -94,13 +95,12 @@ export default function Nav({ onOpenAuth }) {
             >
               Log in
             </button>
-            <button
-              type="button"
+            <PlaneTakeoffButton
               onClick={() => onOpenAuth('signup')}
               className="rounded-full bg-clay px-5 py-2 text-sm font-semibold text-white shadow-sm transition-transform hover:-translate-y-0.5 hover:bg-[#9E4930]"
             >
               Get Started
-            </button>
+            </PlaneTakeoffButton>
           </div>
         </div>
 

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
+import PlaneTakeoffButton from './PlaneTakeoffButton';
 
 const HEADLINE_WORDS = ['Master', 'Every', 'Technical', 'Interview'];
 
@@ -120,8 +121,7 @@ export default function Hero({ onOpenAuth }) {
           </p>
 
           <div data-hero-fade className="mt-8 flex flex-wrap items-center gap-4">
-            <button
-              type="button"
+            <PlaneTakeoffButton
               onClick={() => onOpenAuth('signup')}
               className="inline-flex items-center gap-2.5 rounded-full bg-clay px-7 py-3.5 text-base font-semibold text-white shadow-warm transition-transform hover:-translate-y-0.5 hover:bg-[#9E4930]"
             >
@@ -140,7 +140,7 @@ export default function Hero({ onOpenAuth }) {
                 <line x1="5" y1="12" x2="19" y2="12" />
                 <polyline points="12 5 19 12 12 19" />
               </svg>
-            </button>
+            </PlaneTakeoffButton>
 
             <button
               type="button"
