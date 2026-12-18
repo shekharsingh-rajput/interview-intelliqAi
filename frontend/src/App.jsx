@@ -5,6 +5,7 @@ import Nav from './components/Nav';
 import Hero from './components/Hero';
 import Stats from './components/Stats';
 import Footer from './components/Footer';
+import SectionSkeleton from './components/SectionSkeleton';
 import { Auth, getDashboardUrl } from './utils/api';
 
 // Lazy-load below-the-fold sections and on-demand modals
@@ -12,10 +13,6 @@ const Features = lazy(() => import('./components/Features'));
 const Domains = lazy(() => import('./components/Domains'));
 const AuthModal = lazy(() => import('./components/AuthModal'));
 const InfoModal = lazy(() => import('./components/InfoModal'));
-
-function SectionFallback() {
-  return <div className="mx-auto h-64 w-full max-w-[1680px] px-4 sm:px-6 lg:px-10 xl:px-14" aria-hidden="true" />;
-}
 
 export default function App() {
   const [authModal, setAuthModal] = useState({ open: false, mode: 'signup', domain: '' });
@@ -64,11 +61,11 @@ export default function App() {
           <Hero onOpenAuth={openAuth} />
           <Stats />
 
-          <Suspense fallback={<SectionFallback />}>
+          <Suspense fallback={<SectionSkeleton />}>
             <Features />
           </Suspense>
 
-          <Suspense fallback={<SectionFallback />}>
+          <Suspense fallback={<SectionSkeleton />}>
             <Domains onSelectDomain={handleSelectDomain} />
           </Suspense>
         </main>

@@ -282,17 +282,110 @@ function getScoreLabel(score) {
   return 'Needs Work';
 }
 
-// Inject toast keyframes once (respecting reduced motion)
+// Inject toast & signature IntelliqAI loader styles once (respecting reduced motion)
 if (!document.getElementById('ip-toast-styles')) {
   const style = document.createElement('style');
   style.id = 'ip-toast-styles';
   style.textContent = `
     @keyframes ipSlideIn { from { transform: translate3d(24px, 0, 0); opacity: 0; } to { transform: translate3d(0, 0, 0); opacity: 1; } }
     @keyframes ipSlideOut { from { transform: translate3d(0, 0, 0); opacity: 1; } to { transform: translate3d(24px, 0, 0); opacity: 0; } }
+    @keyframes iqOrbit { to { transform: rotate(360deg); } }
+    @keyframes iqCadence {
+      0%, 100% { transform: scaleY(0.45); opacity: 0.55; }
+      50% { transform: scaleY(1); opacity: 1; }
+    }
+    .iq-loader-wrap {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; gap: 14px; padding: 40px 20px;
+    }
+    .iq-loader-card {
+      background: rgba(244, 239, 230, 0.88);
+      backdrop-filter: blur(18px) saturate(140%);
+      -webkit-backdrop-filter: blur(18px) saturate(140%);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      border-radius: 26px;
+      padding: 34px 38px;
+      max-width: 420px;
+      width: 100%;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 24px 64px rgba(60, 40, 20, 0.14);
+      display: flex; flex-direction: column; align-items: center; gap: 14px;
+    }
+    .iq-emblem {
+      position: relative; width: 64px; height: 64px;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .iq-orbit-ring {
+      position: absolute; inset: 0;
+      animation: iqOrbit 7s linear infinite;
+    }
+    .iq-cadence-bars {
+      display: inline-flex; align-items: center; gap: 5px; height: 26px;
+    }
+    .iq-bar {
+      width: 5px; height: 24px; border-radius: 9999px;
+      transform-origin: center;
+      animation: iqCadence 1.15s ease-in-out infinite;
+    }
+    .iq-bar.clay { background: #B5573B; animation-delay: 0s; }
+    .iq-bar.ochre { background: #C9963F; height: 28px; animation-delay: 0.18s; }
+    .iq-bar.moss { background: #5F6E4F; height: 20px; animation-delay: 0.36s; }
+    .iq-loader-title {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 20px; font-weight: 600; color: #201B16; line-height: 1.25;
+    }
+    .iq-loader-sub {
+      font-family: 'Source Sans 3', system-ui, sans-serif;
+      font-size: 14px; color: #5B5249; max-width: 320px;
+    }
+    .iq-motto-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 12px; border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.6);
+      border: 1px solid rgba(32, 27, 22, 0.1);
+      font-size: 11px; font-weight: 700; letter-spacing: 0.6px;
+      text-transform: uppercase; color: #5B5249;
+    }
+    .iq-motto-pill strong { color: #B5573B; }
     @media (prefers-reduced-motion: reduce) {
       @keyframes ipSlideIn { from { opacity: 0; } to { opacity: 1; } }
       @keyframes ipSlideOut { from { opacity: 1; } to { opacity: 0; } }
+      .iq-orbit-ring, .iq-bar { animation: none !important; }
     }
   `;
   document.head.appendChild(style);
+}
+
+/**
+ * Renders the signature IntelliqAI loading emblem + motto ("Master Every Technical Interview").
+ */
+function createIntelliqLoaderHtml({
+  title = 'Preparing your session...',
+  subtitle = 'Setting up your interview workspace',
+  card = false,
+  titleId = '',
+  subId = ''
+} = {}) {
+  const titleAttr = titleId ? ` id="${escapeHtml(titleId)}"` : '';
+  const subAttr = subId ? ` id="${escapeHtml(subId)}"` : '';
+  const inner = `
+    <div class="iq-emblem" aria-hidden="true">
+      <svg class="iq-orbit-ring" width="64" height="64" viewBox="0 0 64 64" fill="none">
+        <circle cx="32" cy="32" r="29" stroke="#B5573B" stroke-opacity="0.22" stroke-width="1.5"/>
+        <path d="M32 3a29 29 0 0 1 25.1 14.5" stroke="#B5573B" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M32 61a29 29 0 0 1-24.2-13" stroke="#C9963F" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <div class="iq-cadence-bars">
+        <span class="iq-bar clay"></span>
+        <span class="iq-bar ochre"></span>
+        <span class="iq-bar moss"></span>
+      </div>
+    </div>
+    <div class="iq-loader-title"${titleAttr}>${escapeHtml(title)}</div>
+    <div class="iq-loader-sub"${subAttr}>${escapeHtml(subtitle)}</div>
+    <div class="iq-motto-pill"><strong>iQ</strong> Master Every Technical Interview</div>
+  `;
+
+  return card
+    ? `<div class="iq-loader-card">${inner}</div>`
+    : `<div class="iq-loader-wrap">${inner}</div>`;
 }

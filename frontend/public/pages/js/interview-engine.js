@@ -181,17 +181,44 @@ function resetTimer() {
   if (timerWrap) timerWrap.className = 'timer';
 }
 
+let loadingStageTimer = null;
+
 function showLoadingOverlay(
   text = 'Evaluating your answer...',
-  sub = 'AI is reviewing your response'
+  sub = 'AI is reviewing your response',
+  cycleStages = false
 ) {
-  document.getElementById('loadingText').textContent = text;
-  document.getElementById('loadingSub').textContent = sub;
-  document.getElementById('loadingOverlay').classList.add('show');
+  const overlay = document.getElementById('loadingOverlay');
+  if (!overlay) return;
+  overlay.innerHTML = createIntelliqLoaderHtml({
+    card: true,
+    title: text,
+    subtitle: sub,
+    titleId: 'loadingText',
+    subId: 'loadingSub'
+  });
+  overlay.classList.add('show');
+
+  clearInterval(loadingStageTimer);
+  if (cycleStages && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const stages = [
+      'Reviewing your reasoning & structure...',
+      'Checking edge cases & technical trade-offs...',
+      'Scoring against the interview rubric...'
+    ];
+    let idx = 0;
+    loadingStageTimer = setInterval(() => {
+      idx = (idx + 1) % stages.length;
+      const subEl = document.getElementById('loadingSub');
+      if (subEl) subEl.textContent = stages[idx];
+    }, 2200);
+  }
 }
 
 function hideLoadingOverlay() {
-  document.getElementById('loadingOverlay').classList.remove('show');
+  clearInterval(loadingStageTimer);
+  loadingStageTimer = null;
+  document.getElementById('loadingOverlay')?.classList.remove('show');
 }
 
 function showQuestionArea() {
@@ -253,8 +280,9 @@ async function submitAnswer(skip = false) {
   if (skipBtn) skipBtn.disabled = true;
 
   showLoadingOverlay(
-    skip ? 'Skipping question...' : 'Evaluating your answer...',
-    'AI is reviewing your response'
+    skip ? 'Moving to next prompt...' : 'Evaluating your answer...',
+    skip ? 'Preparing your next technical question' : 'Reviewing your reasoning & structure...',
+    !skip
   );
 
   try {
