@@ -829,7 +829,7 @@
         renderRecent();
 
         if (!chartsModulePromise) {
-          chartsModulePromise = import('./js/dashboard-charts.js');
+          chartsModulePromise = import('./js/dashboard-charts.js?v=20261218b');
         }
         const chartsMod = await chartsModulePromise;
         await chartsMod.renderDashboardCharts(stats);

@@ -460,7 +460,7 @@
     if (!Auth.isLoggedIn()) {
       window.location.href = '/';
     } else {
-      const { initInterviewEngine } = await import('./js/interview-engine.js');
+      const { initInterviewEngine } = await import('./js/interview-engine.js?v=20261218b');
       initInterviewEngine();
     }
   </script>

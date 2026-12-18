@@ -45,7 +45,7 @@ export async function initInterviewEngine() {
   // Lazy-load WebRTC camera module only when camera practice is enabled
   if (interview.cameraEnabled) {
     try {
-      cameraModule = await import('./camera-practice.js');
+      cameraModule = await import('./camera-practice.js?v=20261218b');
       await cameraModule.startCameraPractice();
     } catch (err) {
       console.warn('Camera module failed to load:', err);
