@@ -203,6 +203,7 @@ function showToast(message, type = 'info') {
     box-shadow: 0 14px 36px rgba(60, 40, 20, 0.22);
     animation: ipSlideIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
     max-width: min(340px, calc(100vw - 32px));
+    overflow-wrap: anywhere; word-break: break-word;
     display: flex; align-items: center; gap: 10px;
   `;
 

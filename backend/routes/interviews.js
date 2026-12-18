@@ -5,35 +5,115 @@ const User = require('../models/User');
 
 const router = express.Router();
 
-// Helper: Call Anthropic API
-// Helper: Call Groq API (free tier)
+const FALLBACK_GROQ_MODELS = [
+  'llama-3.3-70b-versatile',
+  'openai/gpt-oss-120b',
+  'openai/gpt-oss-20b',
+  'llama-3.1-8b-instant'
+];
+
+let cachedWorkingModel = null;
+
+function parseAiJson(raw, fallbackObj) {
+  try {
+    const cleaned = String(raw || '')
+      .trim()
+      .replace(/^```(?:json)?\s*/i, '')
+      .replace(/\s*```$/i, '')
+      .trim();
+    return JSON.parse(cleaned);
+  } catch {
+    return fallbackObj;
+  }
+}
+
+async function discoverGroqChatModel(fetch, apiKey, excludeSet) {
+  const res = await fetch('https://api.groq.com/openai/v1/models', {
+    headers: { Authorization: `Bearer ${apiKey}` }
+  });
+  if (!res.ok) return null;
+  const data = await res.json();
+  const candidates = (data.data || [])
+    .map((m) => m.id)
+    .filter(
+      (id) =>
+        id &&
+        !excludeSet.has(id) &&
+        !id.includes('whisper') &&
+        !id.includes('guard') &&
+        !id.includes('tts') &&
+        !id.includes('orpheus')
+    );
+  return candidates[0] || null;
+}
+
+// Helper: Call Groq API with automatic model fallback
 async function callClaude(messages, systemPrompt) {
   const fetch = (await import('node-fetch')).default;
-
-  const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': `Bearer ${process.env.GROQ_API_KEY}`
-    },
-    body: JSON.stringify({
-      model: 'llama-3.3-70b-versatile',
-      max_tokens: 1024,
-      temperature: 0.8,
-      messages: [
-        { role: 'system', content: systemPrompt },
-        ...messages
-      ]
-    })
-  });
-
-  if (!response.ok) {
-    const err = await response.text();
-    throw new Error(`Groq API error: ${err}`);
+  const apiKey = String(process.env.GROQ_API_KEY || '').trim();
+  if (!apiKey) {
+    throw new Error('GROQ_API_KEY is not configured on the server.');
   }
 
-  const data = await response.json();
-  return data.choices[0].message.content;
+  const orderedModels = Array.from(
+    new Set(
+      [
+        process.env.GROQ_MODEL ? String(process.env.GROQ_MODEL).trim() : null,
+        cachedWorkingModel,
+        ...FALLBACK_GROQ_MODELS
+      ].filter(Boolean)
+    )
+  );
+
+  const tried = new Set();
+  let lastErrorText = '';
+
+  const invokeModel = async (modelId) => {
+    tried.add(modelId);
+    const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${apiKey}`
+      },
+      body: JSON.stringify({
+        model: modelId,
+        max_tokens: 1024,
+        temperature: 0.8,
+        messages: [{ role: 'system', content: systemPrompt }, ...messages]
+      })
+    });
+
+    if (response.ok) {
+      cachedWorkingModel = modelId;
+      const data = await response.json();
+      return { ok: true, content: data.choices[0].message.content };
+    }
+
+    const errText = await response.text();
+    lastErrorText = errText;
+    const isModelMissing =
+      errText.includes('model_not_found') || errText.includes('does not exist');
+    return { ok: false, isModelMissing, errText };
+  };
+
+  for (const modelId of orderedModels) {
+    const result = await invokeModel(modelId);
+    if (result.ok) return result.content;
+    if (!result.isModelMissing) {
+      throw new Error(`Groq API error: ${result.errText}`);
+    }
+  }
+
+  // Last-resort discovery against /openai/v1/models for this API key
+  const discovered = await discoverGroqChatModel(fetch, apiKey, tried);
+  if (discovered) {
+    const result = await invokeModel(discovered);
+    if (result.ok) return result.content;
+    throw new Error(`Groq API error: ${result.errText}`);
+  }
+
+  throw new Error(`Groq API error: ${lastErrorText}`);
 }
 // POST /api/interviews/start — Start a new interview
 router.post('/start', protect, async (req, res) => {
@@ -62,12 +142,11 @@ Make it unique, challenging, and thought-provoking. Vary the question type (conc
       systemPrompt
     );
 
-    let questionData;
-    try {
-      questionData = JSON.parse(claudeResponse);
-    } catch {
-      questionData = { question: claudeResponse, hint: '', expectedTopics: [] };
-    }
+    const questionData = parseAiJson(claudeResponse, {
+      question: claudeResponse,
+      hint: '',
+      expectedTopics: []
+    });
 
     const interview = await Interview.create({
       user: req.user._id,
@@ -138,12 +217,13 @@ Evaluate thoroughly. Score 0 if skipped or completely wrong, 10 if perfect.`;
       feedbackPrompt
     );
 
-    let feedbackData;
-    try {
-      feedbackData = JSON.parse(feedbackResponse);
-    } catch {
-      feedbackData = { score: 5, feedback: feedbackResponse, correctAnswer: '', strengths: [], improvements: [] };
-    }
+    const feedbackData = parseAiJson(feedbackResponse, {
+      score: 5,
+      feedback: feedbackResponse,
+      correctAnswer: '',
+      strengths: [],
+      improvements: []
+    });
 
     // Update current question
     interview.questions[currentIdx].userAnswer = answer || '';
@@ -168,12 +248,12 @@ Respond ONLY with JSON: {"overallFeedback": "detailed summary", "strengths": ["s
         summaryPrompt
       );
 
-      let summaryData;
-      try {
-        summaryData = JSON.parse(summaryResponse);
-      } catch {
-        summaryData = { overallFeedback: summaryResponse, strengths: [], areasToImprove: [], recommendedResources: [] };
-      }
+      const summaryData = parseAiJson(summaryResponse, {
+        overallFeedback: summaryResponse,
+        strengths: [],
+        areasToImprove: [],
+        recommendedResources: []
+      });
 
       interview.overallFeedback = summaryData.overallFeedback;
       interview.status = 'completed';
@@ -224,12 +304,11 @@ Make this question different in type and topic. Vary between: conceptual, coding
       systemPrompt
     );
 
-    let nextQData;
-    try {
-      nextQData = JSON.parse(nextQResponse);
-    } catch {
-      nextQData = { question: nextQResponse, hint: '', expectedTopics: [] };
-    }
+    const nextQData = parseAiJson(nextQResponse, {
+      question: nextQResponse,
+      hint: '',
+      expectedTopics: []
+    });
 
     interview.questions.push({
       question: nextQData.question,
