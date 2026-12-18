@@ -13,6 +13,9 @@ const { getMailThroughputStats } = require('./utils/mailer');
 const app = express();
 const PORT = process.env.PORT || 5000;
 
+// Render / reverse-proxy support for accurate client IP & rate limiting
+app.set('trust proxy', 1);
+
 // Security middleware
 app.use(helmet({
   contentSecurityPolicy: false // Allow inline scripts for development
@@ -53,7 +56,19 @@ if (process.env.NODE_ENV === 'production') {
   app.use(express.static(path.join(__dirname, '../frontend')));
 }
 
-// API Routes
+// API Routes (ensure MongoDB connection is ready before hitting models)
+app.use(['/api/auth', '/api/interviews'], async (req, res, next) => {
+  if (mongoose.connection.readyState === 1) return next();
+  try {
+    await connectDatabase();
+    return next();
+  } catch (err) {
+    return res.status(503).json({
+      success: false,
+      message: 'Database is waking up. Please retry in a moment.'
+    });
+  }
+});
 app.use('/api/auth', authRoutes);
 app.use('/api/interviews', interviewRoutes);
 
@@ -63,6 +78,7 @@ app.get('/api/health', (req, res) => {
     success: true, 
     message: 'Interview Platform API is running',
     environment: process.env.NODE_ENV || 'development',
+    dbConnected: mongoose.connection.readyState === 1,
     mail: getMailThroughputStats(),
     timestamp: new Date().toISOString()
   });
@@ -89,19 +105,37 @@ app.use((req, res) => {
   res.status(404).json({ success: false, message: 'Route not found' });
 });
 
-// Connect to MongoDB and start server
-mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/interview-platform')
-  .then(() => {
-    console.log('✅ MongoDB connected successfully');
-    app.listen(PORT, () => {
-      console.log(`🚀 Server running on port ${PORT}`);
-      console.log(`📡 API: http://localhost:${PORT}/api`);
-      console.log(`🌍 Environment: ${process.env.NODE_ENV || 'development'}`);
+let dbConnectPromise = null;
+
+function connectDatabase() {
+  if (mongoose.connection.readyState === 1) return Promise.resolve();
+  if (dbConnectPromise) return dbConnectPromise;
+
+  const uri = process.env.MONGODB_URI || 'mongodb://localhost:27017/interview-platform';
+  dbConnectPromise = mongoose
+    .connect(uri, { serverSelectionTimeoutMS: 10000 })
+    .then(() => {
+      console.log('✅ MongoDB connected successfully');
+    })
+    .catch((err) => {
+      console.error('❌ MongoDB connection failed:', err.message);
+      throw err;
+    })
+    .finally(() => {
+      dbConnectPromise = null;
     });
-  })
-  .catch(err => {
-    console.error('❌ MongoDB connection failed:', err.message);
-    process.exit(1);
+
+  return dbConnectPromise;
+}
+
+// Bind HTTP port immediately so Render health/wake checks never time out waiting on DB cold starts
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`🚀 Server running on port ${PORT}`);
+  console.log(`📡 API: http://localhost:${PORT}/api`);
+  console.log(`🌍 Environment: ${process.env.NODE_ENV || 'development'}`);
+  connectDatabase().catch(() => {
+    setTimeout(() => connectDatabase().catch(() => {}), 5000);
   });
+});
 
 module.exports = app;
