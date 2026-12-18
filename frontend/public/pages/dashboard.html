@@ -332,6 +332,19 @@
     }
     .q-num { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: var(--clay); margin-bottom: 6px; }
     .q-text { font-weight: 700; margin-bottom: 10px; color: var(--ink); }
+    .ai-code-block {
+      margin: 10px 0; padding: 12px 14px; border-radius: 12px;
+      background: var(--ink); color: var(--paper);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px; font-weight: 400; line-height: 1.5;
+      overflow-x: auto; white-space: pre;
+    }
+    .ai-inline-code {
+      background: rgba(32, 27, 22, 0.08); color: var(--clay-deep);
+      padding: 1px 6px; border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.88em; font-weight: 600;
+    }
     .q-answer { font-size: 14px; color: var(--ink-soft); background: var(--paper); border: 1px solid rgba(32, 27, 22, 0.08); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; }
     .q-feedback { font-size: 13.5px; color: var(--ink); line-height: 1.6; }
 
@@ -807,7 +820,7 @@
       const recent = stats?.recentInterviews || [];
 
       if (!recent.length) {
-        el.innerHTML = `<div class="empty-state"><p>No interviews yet.</p><button type="button" class="retry-btn" id="emptyStartBtn">Start your first interview</button></div>`;
+        el.innerHTML = `<div class="empty-state"><p>No completed interviews yet.</p><button type="button" class="retry-btn" id="emptyStartBtn">Start your first interview</button></div>`;
         document.getElementById('emptyStartBtn')?.addEventListener('click', () => showTab('start'));
         return;
       }
@@ -816,7 +829,7 @@
         <div class="table-wrap">
           <table>
             <thead><tr>
-              <th>Domain</th><th>Difficulty</th><th>Score</th><th>Questions</th><th>Date</th><th></th>
+              <th>Domain</th><th>Difficulty</th><th>Score</th><th>Questions</th><th>Date</th><th>Action</th>
             </tr></thead>
             <tbody>${recent.map(renderRow).join('')}</tbody>
           </table>
@@ -874,7 +887,7 @@
         <div class="table-wrap">
           <table>
             <thead><tr>
-              <th>Domain</th><th>Difficulty</th><th>Score</th><th>Questions</th><th>Status</th><th>Date</th><th></th>
+              <th>Domain</th><th>Difficulty</th><th>Score</th><th>Questions</th><th>Status</th><th>Date</th><th>Action</th>
             </tr></thead>
             <tbody>${filtered.map(renderHistoryRow).join('')}</tbody>
           </table>
@@ -935,10 +948,10 @@
             const qColor = getScoreColor(q.score * 10);
             return `<div class="q-item">
               <div class="q-num">Question ${i + 1}</div>
-              <div class="q-text">${escapeHtml(q.question)}</div>
+              <div class="q-text">${formatAiRichText(q.question)}</div>
               <div class="q-answer">${q.userAnswer ? escapeHtml(q.userAnswer) : '<em>No answer provided</em>'}</div>
               <span class="badge-pill" style="background:${qColor}1F;color:${qColor};margin-bottom:8px">${escapeHtml(q.score)}/10</span>
-              <div class="q-feedback">${escapeHtml(q.feedback || 'No feedback')}</div>
+              <div class="q-feedback">${formatAiRichText(q.feedback || 'No feedback')}</div>
             </div>`;
           }).join('')}
         `;

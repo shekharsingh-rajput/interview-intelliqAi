@@ -109,7 +109,7 @@ function updateDots(currentIdx) {
 
 function showQuestion(question, h, questionNumber, total) {
   document.getElementById('qTag').textContent = `Question ${questionNumber}`;
-  document.getElementById('questionText').textContent = question;
+  document.getElementById('questionText').innerHTML = formatAiRichText(question);
   document.getElementById('progressText').textContent = `${questionNumber} / ${total}`;
   document.getElementById('progressFill').style.width = `${(questionNumber / total) * 100}%`;
 
@@ -144,7 +144,7 @@ function toggleHint() {
   const hintBox = document.getElementById('hintBox');
   const hintToggle = document.getElementById('hintToggle');
   if (hintShown) {
-    hintBox.textContent = `Hint: ${hint}`;
+    hintBox.innerHTML = `<strong>Hint:</strong> ${formatAiRichText(hint)}`;
     hintBox.classList.add('show');
     hintToggle.textContent = 'Hide hint';
   } else {
@@ -308,8 +308,9 @@ function showFeedback(feedback) {
   scoreEl.innerHTML = `<span style="color:${color}">${escapeHtml(score)}/10</span>`;
   scoreEl.style.cssText = `background:${color}1F;border:1px solid ${color}44;padding:6px 16px;border-radius:9999px;font-family:var(--font-display);font-weight:600;font-size:18px`;
 
-  document.getElementById('feedbackText').textContent =
-    feedback.feedback || 'No feedback provided.';
+  document.getElementById('feedbackText').innerHTML = formatAiRichText(
+    feedback.feedback || 'No feedback provided.'
+  );
 
   const cols = document.getElementById('feedbackCols');
   const strengths = feedback.strengths || [];

@@ -75,6 +75,33 @@ function escapeHtml(value) {
 }
 
 /**
+ * Safely renders fenced code blocks (```lang ... ```) and inline `code`
+ * while HTML-escaping all text so AI output is clean and XSS-safe.
+ */
+function formatAiRichText(raw) {
+  if (!raw) return '';
+  const str = String(raw);
+  const parts = str.split(/(```[\w-]*\n?[\s\S]*?```)/g);
+
+  return parts
+    .map((part) => {
+      const fenceMatch = part.match(/^```([\w-]*)\n?([\s\S]*?)```$/);
+      if (fenceMatch) {
+        const code = escapeHtml(fenceMatch[2].replace(/\n$/, ''));
+        return `<pre class="ai-code-block"><code>${code}</code></pre>`;
+      }
+
+      const escaped = escapeHtml(part);
+      const withInlineCode = escaped.replace(
+        /`([^`\n]+)`/g,
+        '<code class="ai-inline-code">$1</code>'
+      );
+      return withInlineCode.replace(/\n/g, '<br>');
+    })
+    .join('');
+}
+
+/**
  * Fetch wrapper with AbortController cancellation, cold-start notification,
  * timeout protection, and structured error classification.
  */
