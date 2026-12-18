@@ -377,14 +377,19 @@ router.get('/:id', protect, async (req, res) => {
 // GET /api/interviews/stats/overview — Dashboard stats
 router.get('/stats/overview', protect, async (req, res) => {
   try {
-    const interviews = await Interview.find({ user: req.user._id, status: 'completed' })
-      .sort({ completedAt: -1 });
+    const [completedInterviews, recentInterviews, abandonedCount] = await Promise.all([
+      Interview.find({ user: req.user._id, status: 'completed' }).sort({ completedAt: -1 }),
+      Interview.find({ user: req.user._id })
+        .sort({ startedAt: -1 })
+        .limit(5)
+        .select('-questions.feedback'),
+      Interview.countDocuments({ user: req.user._id, status: 'abandoned' })
+    ]);
 
     const domainStats = {};
     const scoreHistory = [];
-    const recentInterviews = interviews.slice(0, 5);
 
-    interviews.forEach(interview => {
+    completedInterviews.forEach(interview => {
       if (!domainStats[interview.domain]) {
         domainStats[interview.domain] = { count: 0, totalScore: 0, avgScore: 0 };
       }
@@ -405,11 +410,12 @@ router.get('/stats/overview', protect, async (req, res) => {
     res.json({
       success: true,
       stats: {
-        totalInterviews: interviews.length,
-        averageScore: interviews.length > 0 
-          ? Math.round(interviews.reduce((s, i) => s + i.overallScore, 0) / interviews.length) 
+        totalInterviews: completedInterviews.length,
+        abandonedCount,
+        averageScore: completedInterviews.length > 0
+          ? Math.round(completedInterviews.reduce((s, i) => s + i.overallScore, 0) / completedInterviews.length)
           : 0,
-        bestScore: interviews.length > 0 ? Math.max(...interviews.map(i => i.overallScore)) : 0,
+        bestScore: completedInterviews.length > 0 ? Math.max(...completedInterviews.map(i => i.overallScore)) : 0,
         domainStats,
         scoreHistory: scoreHistory.slice(-20),
         recentInterviews

@@ -427,7 +427,7 @@
         <div class="glass-panel stat-tile">
           <div class="stat-label">Total Interviews</div>
           <div class="stat-val clay" id="totalInterviews">—</div>
-          <div class="stat-sub">Completed sessions</div>
+          <div class="stat-sub" id="totalInterviewsSub">Completed sessions</div>
         </div>
         <div class="glass-panel stat-tile">
           <div class="stat-label">Average Score</div>
@@ -808,6 +808,12 @@
     function renderStats() {
       if (!stats) return;
       document.getElementById('totalInterviews').textContent = stats.totalInterviews;
+      const subEl = document.getElementById('totalInterviewsSub');
+      if (subEl) {
+        subEl.textContent = stats.abandonedCount > 0
+          ? `Completed (${stats.abandonedCount} abandoned)`
+          : 'Completed sessions';
+      }
       document.getElementById('avgScore').textContent = stats.averageScore ? `${stats.averageScore}%` : '—';
       document.getElementById('bestScore').textContent = stats.bestScore ? `${stats.bestScore}%` : '—';
 
@@ -820,7 +826,7 @@
       const recent = stats?.recentInterviews || [];
 
       if (!recent.length) {
-        el.innerHTML = `<div class="empty-state"><p>No completed interviews yet.</p><button type="button" class="retry-btn" id="emptyStartBtn">Start your first interview</button></div>`;
+        el.innerHTML = `<div class="empty-state"><p>No interviews yet.</p><button type="button" class="retry-btn" id="emptyStartBtn">Start your first interview</button></div>`;
         document.getElementById('emptyStartBtn')?.addEventListener('click', () => showTab('start'));
         return;
       }
@@ -829,25 +835,29 @@
         <div class="table-wrap">
           <table>
             <thead><tr>
-              <th>Domain</th><th>Difficulty</th><th>Score</th><th>Questions</th><th>Date</th><th>Action</th>
+              <th>Domain</th><th>Difficulty</th><th>Score</th><th>Questions</th><th>Status</th><th>Date</th><th>Action</th>
             </tr></thead>
-            <tbody>${recent.map(renderRow).join('')}</tbody>
+            <tbody>${recent.map(renderInterviewRow).join('')}</tbody>
           </table>
         </div>`;
     }
 
-    function renderRow(iv) {
+    function renderInterviewRow(iv) {
       const sc = iv.overallScore;
       const color = getScoreColor(sc);
       const diffColors = { Beginner:'#5F6E4F', Intermediate:'#A3772C', Advanced:'#B5573B', Expert:'#34415A' };
+      const statusColors = { completed:'#5F6E4F', 'in-progress':'#A3772C', abandoned:'#5B5249' };
       const diffColor = diffColors[iv.difficulty] || '#5B5249';
+      const statusColor = statusColors[iv.status] || '#5B5249';
+      const canReview = iv.status === 'completed' || (iv.questions && iv.questions.length > 0);
       return `<tr>
         <td><strong>${escapeHtml(iv.domain)}</strong></td>
         <td><span class="badge-pill" style="background:${diffColor}1F;color:${diffColor}">${escapeHtml(iv.difficulty)}</span></td>
-        <td><span class="badge-pill" style="background:${color}1F;color:${color}">&#9679; ${escapeHtml(sc)}%</span></td>
+        <td>${iv.status === 'completed' ? `<span class="badge-pill" style="background:${color}1F;color:${color}">&#9679; ${escapeHtml(sc)}%</span>` : '—'}</td>
         <td>${escapeHtml(iv.questions?.length || 0)} / ${escapeHtml(iv.totalQuestions)}</td>
+        <td><span class="badge-pill" style="background:${statusColor}1F;color:${statusColor}">${escapeHtml(iv.status)}</span></td>
         <td style="color:var(--ink-soft);font-size:13px">${escapeHtml(formatDate(iv.startedAt))}</td>
-        <td><button type="button" class="btn-review" onclick="viewDetail('${escapeHtml(iv._id)}')">Review</button></td>
+        <td>${canReview ? `<button type="button" class="btn-review" onclick="viewDetail('${escapeHtml(iv._id)}')">Review</button>` : ''}</td>
       </tr>`;
     }
 
@@ -889,27 +899,9 @@
             <thead><tr>
               <th>Domain</th><th>Difficulty</th><th>Score</th><th>Questions</th><th>Status</th><th>Date</th><th>Action</th>
             </tr></thead>
-            <tbody>${filtered.map(renderHistoryRow).join('')}</tbody>
+            <tbody>${filtered.map(renderInterviewRow).join('')}</tbody>
           </table>
         </div>`;
-    }
-
-    function renderHistoryRow(iv) {
-      const sc = iv.overallScore;
-      const color = getScoreColor(sc);
-      const diffColors = { Beginner:'#5F6E4F', Intermediate:'#A3772C', Advanced:'#B5573B', Expert:'#34415A' };
-      const statusColors = { completed:'#5F6E4F', 'in-progress':'#A3772C', abandoned:'#5B5249' };
-      const diffColor = diffColors[iv.difficulty] || '#5B5249';
-      const statusColor = statusColors[iv.status] || '#5B5249';
-      return `<tr>
-        <td><strong>${escapeHtml(iv.domain)}</strong></td>
-        <td><span class="badge-pill" style="background:${diffColor}1F;color:${diffColor}">${escapeHtml(iv.difficulty)}</span></td>
-        <td>${iv.status === 'completed' ? `<span class="badge-pill" style="background:${color}1F;color:${color}">&#9679; ${escapeHtml(sc)}%</span>` : '—'}</td>
-        <td>${escapeHtml(iv.questions?.length || 0)} / ${escapeHtml(iv.totalQuestions)}</td>
-        <td><span class="badge-pill" style="background:${statusColor}1F;color:${statusColor}">${escapeHtml(iv.status)}</span></td>
-        <td style="color:var(--ink-soft);font-size:13px">${escapeHtml(formatDate(iv.startedAt))}</td>
-        <td>${iv.status === 'completed' ? `<button type="button" class="btn-review" onclick="viewDetail('${escapeHtml(iv._id)}')">Review</button>` : ''}</td>
-      </tr>`;
     }
 
     async function viewDetail(id) {
