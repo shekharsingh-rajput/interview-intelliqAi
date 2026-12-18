@@ -82,7 +82,7 @@ export async function initInterviewEngine() {
 
   // Lazy-load Voice Dictation & Question Audio module
   try {
-    voiceModule = await import('./voice-interview.js?v=20261218d');
+    voiceModule = await import('./voice-interview.js?v=20261219a');
     voiceModule.initVoiceControls({
       getCurrentQuestion: () => interview?.question || ''
     });
@@ -301,7 +301,13 @@ function clearAnswerError() {
 async function submitAnswer(skip = false) {
   if (isSubmitting) return;
 
-  if (voiceModule) voiceModule.stopAllVoice();
+  if (voiceModule) {
+    if (skip) {
+      voiceModule.stopQuestionAudio();
+    } else {
+      await voiceModule.stopAllVoice();
+    }
+  }
 
   const answer = document.getElementById('answerTextarea').value.trim();
   clearAnswerError();

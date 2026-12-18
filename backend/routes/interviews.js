@@ -115,6 +115,98 @@ async function callClaude(messages, systemPrompt) {
 
   throw new Error(`Groq API error: ${lastErrorText}`);
 }
+const WHISPER_FALLBACK_MODELS = ['whisper-large-v3-turbo', 'whisper-large-v3'];
+
+function getAudioExtension(mimeType = '') {
+  const lower = String(mimeType).toLowerCase();
+  if (lower.includes('mp4') || lower.includes('m4a')) return 'm4a';
+  if (lower.includes('ogg')) return 'ogg';
+  if (lower.includes('wav')) return 'wav';
+  if (lower.includes('mpeg') || lower.includes('mp3')) return 'mp3';
+  return 'webm';
+}
+
+// POST /api/interviews/transcribe — Transcribe voice answer using Groq Whisper
+router.post('/transcribe', protect, async (req, res) => {
+  try {
+    const apiKey = String(process.env.GROQ_API_KEY || '').trim();
+    if (!apiKey) {
+      return res.status(500).json({
+        success: false,
+        message: 'Speech transcription is not configured (missing GROQ_API_KEY).'
+      });
+    }
+
+    const { audio, mimeType = 'audio/webm' } = req.body || {};
+    if (!audio || typeof audio !== 'string') {
+      return res.status(400).json({
+        success: false,
+        message: 'No audio data received.'
+      });
+    }
+
+    const cleanedBase64 = audio.includes(',') ? audio.split(',').pop() : audio;
+    const buffer = Buffer.from(cleanedBase64, 'base64');
+    if (!buffer.length || buffer.length < 100) {
+      return res.status(400).json({
+        success: false,
+        message: 'Recording was empty. Please speak and try again.'
+      });
+    }
+    if (buffer.length > 7 * 1024 * 1024) {
+      return res.status(413).json({
+        success: false,
+        message: 'Recording is too large. Please keep each recording under 3 minutes.'
+      });
+    }
+
+    const ext = getAudioExtension(mimeType);
+    const safeMime = String(mimeType).split(';')[0].trim() || 'audio/webm';
+    let lastError = 'Transcription failed';
+
+    for (const model of WHISPER_FALLBACK_MODELS) {
+      const form = new globalThis.FormData();
+      const blob = new globalThis.Blob([buffer], { type: safeMime });
+      form.append('file', blob, `answer.${ext}`);
+      form.append('model', model);
+      form.append('response_format', 'json');
+
+      const response = await globalThis.fetch(
+        'https://api.groq.com/openai/v1/audio/transcriptions',
+        {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${apiKey}` },
+          body: form
+        }
+      );
+
+      if (response.ok) {
+        const data = await response.json();
+        return res.json({
+          success: true,
+          text: String(data?.text || '').trim(),
+          model
+        });
+      }
+
+      const errText = await response.text();
+      lastError = `Whisper (${model}) error ${response.status}: ${errText}`;
+      console.warn(lastError);
+    }
+
+    return res.status(502).json({
+      success: false,
+      message: 'Failed to transcribe audio right now. Please try again.'
+    });
+  } catch (error) {
+    console.error('Transcribe error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Transcription failed: ' + error.message
+    });
+  }
+});
+
 // POST /api/interviews/start — Start a new interview
 router.post('/start', protect, async (req, res) => {
   try {

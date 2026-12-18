@@ -524,12 +524,12 @@
     </aside>
   </main>
 
-  <script src="./api.js?v=20261218d"></script>
+  <script src="./api.js?v=20261219a"></script>
   <script type="module">
     if (!Auth.isLoggedIn()) {
       window.location.href = '/';
     } else {
-      const { initInterviewEngine } = await import('./js/interview-engine.js?v=20261218d');
+      const { initInterviewEngine } = await import('./js/interview-engine.js?v=20261219a');
       initInterviewEngine();
     }
   </script>
