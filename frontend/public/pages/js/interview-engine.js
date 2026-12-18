@@ -10,6 +10,7 @@ let isLastQuestion = false;
 let activeAbortController = null;
 let isSubmitting = false;
 let cameraModule = null;
+let voiceModule = null;
 
 export async function initInterviewEngine() {
   const urlId = new URLSearchParams(window.location.search).get('id');
@@ -70,7 +71,7 @@ export async function initInterviewEngine() {
   // Lazy-load WebRTC camera module only when camera practice is enabled
   if (interview.cameraEnabled) {
     try {
-      cameraModule = await import('./camera-practice.js?v=20261218c');
+      cameraModule = await import('./camera-practice.js?v=20261218d');
       await cameraModule.startCameraPractice();
     } catch (err) {
       console.warn('Camera module failed to load:', err);
@@ -78,6 +79,17 @@ export async function initInterviewEngine() {
   }
 
   bindControls();
+
+  // Lazy-load Voice Dictation & Question Audio module
+  try {
+    voiceModule = await import('./voice-interview.js?v=20261218d');
+    voiceModule.initVoiceControls({
+      getCurrentQuestion: () => interview?.question || ''
+    });
+  } catch (err) {
+    console.warn('Voice module failed to load:', err);
+  }
+
   startTimer();
 }
 
@@ -105,6 +117,7 @@ function bindControls() {
 
   window.addEventListener('beforeunload', () => {
     if (cameraModule) cameraModule.stopCameraPractice();
+    if (voiceModule) voiceModule.stopAllVoice();
   });
 }
 
@@ -133,6 +146,7 @@ function updateDots(currentIdx) {
 }
 
 function showQuestion(question, h, questionNumber, total) {
+  if (voiceModule) voiceModule.stopAllVoice();
   document.getElementById('qTag').textContent = `Question ${questionNumber}`;
   document.getElementById('questionText').innerHTML = formatAiRichText(question);
   document.getElementById('progressText').textContent = `${questionNumber} / ${total}`;
@@ -287,11 +301,13 @@ function clearAnswerError() {
 async function submitAnswer(skip = false) {
   if (isSubmitting) return;
 
+  if (voiceModule) voiceModule.stopAllVoice();
+
   const answer = document.getElementById('answerTextarea').value.trim();
   clearAnswerError();
 
   if (!skip && !answer) {
-    showToast('Please type an answer or use Skip', 'warning');
+    showToast('Please type or speak an answer, or use Skip', 'warning');
     return;
   }
 
@@ -414,6 +430,7 @@ function nextQuestion() {
 function showResults(finalInterview) {
   clearInterval(timerInterval);
   if (cameraModule) cameraModule.stopCameraPractice();
+  if (voiceModule) voiceModule.stopAllVoice();
 
   document.getElementById('questionArea').style.display = 'none';
   document.getElementById('feedbackCard').classList.remove('show');
@@ -485,6 +502,7 @@ async function abandonInterview() {
   clearInterval(timerInterval);
   if (activeAbortController) activeAbortController.abort();
   if (cameraModule) cameraModule.stopCameraPractice();
+  if (voiceModule) voiceModule.stopAllVoice();
   try {
     await apiRequest(`/interviews/${interview.id}`, { method: 'DELETE' });
   } catch {

@@ -150,7 +150,17 @@
 
     /* QUESTION CARD */
     .question-card { padding: 28px; margin-bottom: 20px; }
-    .q-tag { font-size: 11px; font-weight: 700; color: var(--clay); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 10px; }
+    .q-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+    .q-tag { font-size: 11px; font-weight: 700; color: var(--clay); text-transform: uppercase; letter-spacing: 0.8px; }
+    .voice-audio-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(255, 255, 255, 0.62); border: 1px solid rgba(32, 27, 22, 0.14);
+      border-radius: 9999px; padding: 5px 12px;
+      font-family: var(--font-sans); font-size: 12px; font-weight: 600; color: var(--ink);
+      cursor: pointer; transition: border-color 0.2s, background-color 0.2s, color 0.2s;
+    }
+    .voice-audio-btn:hover { border-color: var(--clay); color: var(--clay); background: #fff; }
+    .voice-audio-btn.speaking { background: var(--dusk); border-color: var(--dusk); color: #FFFFFF; }
     .question-text { font-size: clamp(1.15rem, 2.2vw, 1.42rem); font-weight: 600; line-height: 1.45; color: var(--ink); }
     .ai-code-block {
       margin: 14px 0; padding: 14px 16px; border-radius: 14px;
@@ -177,9 +187,43 @@
 
     /* ANSWER EDITOR */
     .answer-card { padding: 24px 28px; }
-    .answer-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .answer-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
     .answer-label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: var(--ink-soft); }
+    .answer-tools { display: inline-flex; align-items: center; gap: 10px; }
     .word-count { font-size: 12px; font-weight: 600; color: var(--ink-soft); }
+    .voice-mic-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(181, 87, 59, 0.10); border: 1px solid rgba(181, 87, 59, 0.30);
+      border-radius: 9999px; padding: 6px 14px;
+      font-family: var(--font-sans); font-size: 12.5px; font-weight: 600; color: var(--clay-deep);
+      cursor: pointer; transition: background-color 0.2s, border-color 0.2s, color 0.2s, transform 0.2s;
+    }
+    .voice-mic-btn:hover { background: var(--clay); border-color: var(--clay); color: #FFFFFF; transform: translate3d(0, -1px, 0); }
+    .voice-mic-btn.recording {
+      background: var(--clay); border-color: var(--clay); color: #FFFFFF;
+      box-shadow: 0 6px 18px rgba(181, 87, 59, 0.28);
+    }
+    .voice-mic-btn.unsupported { opacity: 0.65; }
+    .voice-status-bar {
+      display: none; align-items: center; gap: 10px;
+      background: rgba(181, 87, 59, 0.10); border: 1px solid rgba(181, 87, 59, 0.28);
+      border-radius: 12px; padding: 8px 12px; margin-bottom: 10px;
+      font-size: 13px; color: var(--ink);
+    }
+    .voice-status-bar.active { display: flex; }
+    .voice-dot {
+      width: 9px; height: 9px; border-radius: 50%; background: var(--clay); flex-shrink: 0;
+      animation: voicePulse 1.2s ease-in-out infinite;
+    }
+    .voice-status-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+    @keyframes voicePulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.55; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .voice-dot { animation: none; }
+      .voice-mic-btn:hover { transform: none; }
+    }
     .answer-textarea {
       width: 100%; min-height: 170px;
       background: rgba(255, 255, 255, 0.65); border: 1px solid rgba(32, 27, 22, 0.14);
@@ -372,7 +416,17 @@
       <!-- QUESTION & ANSWER -->
       <div id="questionArea">
         <div class="glass-panel question-card" id="questionCard">
-          <div class="q-tag" id="qTag">Question 1</div>
+          <div class="q-header">
+            <div class="q-tag" id="qTag">Question 1</div>
+            <button type="button" class="voice-audio-btn" id="readQuestionBtn" aria-pressed="false" aria-label="Read question aloud">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+              </svg>
+              <span id="readQuestionLabel">Listen</span>
+            </button>
+          </div>
           <h1 class="question-text" id="questionText">Loading question...</h1>
           <div class="hint-box" id="hintBox"></div>
           <button type="button" class="hint-toggle" id="hintToggle" style="display:none">Show hint</button>
@@ -381,10 +435,24 @@
         <div class="glass-panel answer-card">
           <div class="answer-top">
             <label class="answer-label" for="answerTextarea">Your Answer</label>
-            <span class="word-count" id="wordCountLabel">0 words</span>
+            <div class="answer-tools">
+              <button type="button" class="voice-mic-btn" id="voiceMicBtn" aria-pressed="false" aria-label="Answer using voice microphone">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+                  <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                  <line x1="12" y1="19" x2="12" y2="22"/>
+                </svg>
+                <span id="voiceMicLabel">Speak Answer</span>
+              </button>
+              <span class="word-count" id="wordCountLabel">0 words</span>
+            </div>
           </div>
-          <textarea class="answer-textarea" id="answerTextarea" placeholder="Structure your explanation clearly: define the approach, mention trade-offs, and walk through edge cases..."></textarea>
-          <p class="shortcut-hint">Tip: Press Ctrl + Enter (or Cmd + Enter) to submit.</p>
+          <div class="voice-status-bar" id="voiceStatusBar" role="status" aria-live="polite">
+            <span class="voice-dot" aria-hidden="true"></span>
+            <span class="voice-status-text" id="voiceStatusText">Listening...</span>
+          </div>
+          <textarea class="answer-textarea" id="answerTextarea" placeholder="Type your answer or click Speak Answer to dictate with your microphone..."></textarea>
+          <p class="shortcut-hint">Tip: Click Speak Answer for voice dictation, or press Ctrl + Enter to submit.</p>
 
           <div class="answer-error-box" id="answerErrorBox" role="alert"></div>
 
@@ -451,16 +519,17 @@
         <div class="tip">Use the STAR method (Situation, Task, Action, Result) for behavioral scenarios.</div>
         <div class="tip">Call out time/space complexity or architectural trade-offs explicitly.</div>
         <div class="tip">Mention edge cases, failure modes, and validation boundaries.</div>
+        <div class="tip">Click Speak Answer to dictate verbally, then polish any terms before submitting.</div>
       </div>
     </aside>
   </main>
 
-  <script src="./api.js?v=20261218c"></script>
+  <script src="./api.js?v=20261218d"></script>
   <script type="module">
     if (!Auth.isLoggedIn()) {
       window.location.href = '/';
     } else {
-      const { initInterviewEngine } = await import('./js/interview-engine.js?v=20261218c');
+      const { initInterviewEngine } = await import('./js/interview-engine.js?v=20261218d');
       initInterviewEngine();
     }
   </script>
