@@ -74,21 +74,117 @@ function escapeHtml(value) {
     .replace(/'/g, '&#39;');
 }
 
+function prettifySingleLineCode(code) {
+  const trimmed = String(code || '').trim();
+  if (trimmed.includes('\n') || trimmed.length < 24) return trimmed;
+  if (!/[{};]/.test(trimmed)) return trimmed;
+
+  let out = '';
+  let indent = 0;
+  let quote = null;
+  for (let i = 0; i < trimmed.length; i++) {
+    const ch = trimmed[i];
+    const prev = trimmed[i - 1];
+    if (quote) {
+      out += ch;
+      if (ch === quote && prev !== '\\') quote = null;
+      continue;
+    }
+    if (ch === '"' || ch === "'" || ch === '`') {
+      quote = ch;
+      out += ch;
+    } else if (ch === '{') {
+      indent += 1;
+      out += ' {\n' + '  '.repeat(indent);
+    } else if (ch === '}') {
+      indent = Math.max(0, indent - 1);
+      out = out.trimEnd() + '\n' + '  '.repeat(indent) + '}';
+      if (trimmed[i + 1] && trimmed[i + 1] !== ';' && trimmed[i + 1] !== ')') {
+        out += '\n' + '  '.repeat(indent);
+      }
+    } else if (ch === ';' && trimmed[i + 1] && trimmed[i + 1] !== '}') {
+      out += ';\n' + '  '.repeat(indent);
+    } else {
+      out += ch;
+    }
+  }
+  return out.replace(/\n{3,}/g, '\n\n').replace(/ +\n/g, '\n').trim();
+}
+
+function highlightCodeSafe(code) {
+  const formatted = prettifySingleLineCode(code);
+  const tokenRegex =
+    /(\/\/[^\n]*|\/\*[\s\S]*?\*\/|#[^\n]*)|('(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|`(?:\\.|[^`\\])*`)|\b(const|let|var|function|async|await|return|if|else|for|while|switch|case|break|default|try|catch|finally|throw|new|class|extends|import|from|export|true|false|null|undefined|None|True|False|def|elif|pass|with|as|in|not|and|or|public|private|static|void|int|string|bool|SELECT|FROM|WHERE|JOIN|GROUP BY|ORDER BY|INSERT|INTO|VALUES|UPDATE|SET|DELETE|CREATE|TABLE)\b|\b(\d+(?:\.\d+)?)\b|\b([a-zA-Z_]\w*)(?=\s*\()/g;
+
+  let result = '';
+  let lastIdx = 0;
+  let match;
+  while ((match = tokenRegex.exec(formatted)) !== null) {
+    if (match.index > lastIdx) {
+      result += escapeHtml(formatted.slice(lastIdx, match.index));
+    }
+    const [full, comment, str, kw, num, fn] = match;
+    if (comment) result += `<span class="tok-com">${escapeHtml(comment)}</span>`;
+    else if (str) result += `<span class="tok-str">${escapeHtml(str)}</span>`;
+    else if (kw) result += `<span class="tok-kw">${escapeHtml(kw)}</span>`;
+    else if (num) result += `<span class="tok-num">${escapeHtml(num)}</span>`;
+    else if (fn) result += `<span class="tok-fn">${escapeHtml(fn)}</span>`;
+    else result += escapeHtml(full);
+    lastIdx = tokenRegex.lastIndex;
+  }
+  if (lastIdx < formatted.length) {
+    result += escapeHtml(formatted.slice(lastIdx));
+  }
+  return result;
+}
+
+function renderCodeBlockHtml(lang, rawCode) {
+  const label = (lang || 'code').trim().toUpperCase();
+  const highlighted = highlightCodeSafe(rawCode.replace(/\n$/, ''));
+  return `<div class="ai-code-card"><div class="ai-code-header"><span>${escapeHtml(label)}</span></div><pre class="ai-code-block"><code>${highlighted}</code></pre></div>`;
+}
+
 /**
- * Safely renders fenced code blocks (```lang ... ```) and inline `code`
- * while HTML-escaping all text so AI output is clean and XSS-safe.
+ * Safely renders fenced code blocks (```lang ... ```), multi-statement inline snippets,
+ * and un-fenced code blocks with syntax highlighting while HTML-escaping all text.
  */
 function formatAiRichText(raw) {
   if (!raw) return '';
   const str = String(raw);
-  const parts = str.split(/(```[\w-]*\n?[\s\S]*?```)/g);
+  const parts = str.split(/(```[\w+-]*[ \t]*\n?[\s\S]*?```)/g);
 
   return parts
     .map((part) => {
-      const fenceMatch = part.match(/^```([\w-]*)\n?([\s\S]*?)```$/);
+      const fenceMatch = part.match(/^```([\w+-]*)[ \t]*\n?([\s\S]*?)```$/);
       if (fenceMatch) {
-        const code = escapeHtml(fenceMatch[2].replace(/\n$/, ''));
-        return `<pre class="ai-code-block"><code>${code}</code></pre>`;
+        return renderCodeBlockHtml(fenceMatch[1], fenceMatch[2]);
+      }
+
+      // Promote inline backtick spans that contain multi-statement code into full code blocks
+      const promoted = part.replace(/`([^`]+)`/g, (m, inner) => {
+        const looksLikeBlock =
+          inner.includes('\n') ||
+          (inner.length > 26 && (/[{};]/.test(inner) || /=>|\b(def|SELECT|function)\b/.test(inner)));
+        if (looksLikeBlock) {
+          return `\n\`\`\`code\n${inner}\n\`\`\`\n`;
+        }
+        return m;
+      });
+
+      if (promoted !== part && promoted.includes('```')) {
+        return formatAiRichText(promoted);
+      }
+
+      // Auto-detect un-fenced multi-statement code in plain text (e.g. "Consider this code: function ... { ... } What...")
+      const unfencedMatch = part.match(
+        /(^|[:\n]\s*)((?:(?:const|let|var|async\s+function|function|class|def|import|from)\s+[^\n]*|\b(?:for|while|if)\s*\([^)]*\)\s*\{)[\s\S]*?[\};])(?=\s*(?:\n|$|[A-Z][a-z]+\s))/
+      );
+      if (unfencedMatch && unfencedMatch[2].length > 22 && /[{};]/.test(unfencedMatch[2])) {
+        const idx = part.indexOf(unfencedMatch[2]);
+        const before = part.slice(0, idx);
+        const codeText = unfencedMatch[2];
+        const after = part.slice(idx + codeText.length);
+        return `${formatAiRichText(before)}${renderCodeBlockHtml('code', codeText)}${formatAiRichText(after)}`;
       }
 
       const escaped = escapeHtml(part);
@@ -346,6 +442,36 @@ if (!document.getElementById('ip-toast-styles')) {
       text-transform: uppercase; color: #5B5249;
     }
     .iq-motto-pill strong { color: #B5573B; }
+    .ai-code-card {
+      margin: 14px 0;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #201B16;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 10px 28px rgba(32, 27, 22, 0.16);
+      text-align: left;
+    }
+    .ai-code-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 7px 14px;
+      background: rgba(255, 255, 255, 0.06);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      font-family: 'Source Sans 3', system-ui, sans-serif;
+      font-size: 11px; font-weight: 700; letter-spacing: 0.8px;
+      color: #C9963F;
+    }
+    .ai-code-card .ai-code-block {
+      margin: 0; border-radius: 0; background: transparent;
+      padding: 14px 16px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13.5px; font-weight: 400; line-height: 1.6;
+      color: #F4EFE6; overflow-x: auto; white-space: pre;
+    }
+    .tok-kw { color: #F2C97D; font-weight: 600; }
+    .tok-str { color: #A8C686; }
+    .tok-num { color: #E8997E; }
+    .tok-fn { color: #8AB4F8; }
+    .tok-com { color: #9E9388; font-style: italic; }
     @media (prefers-reduced-motion: reduce) {
       @keyframes ipSlideIn { from { opacity: 0; } to { opacity: 1; } }
       @keyframes ipSlideOut { from { opacity: 1; } to { opacity: 0; } }

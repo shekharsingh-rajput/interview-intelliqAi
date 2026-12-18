@@ -124,12 +124,12 @@ router.post('/start', protect, async (req, res) => {
       return res.status(400).json({ success: false, message: 'Domain and difficulty are required' });
     }
 
-    // Generate first question from Claude
+    // Generate first question from AI
     const systemPrompt = `You are a senior technical interviewer specializing in ${domain}. 
 Generate unique, dynamic interview questions. Never repeat generic questions.
-Always respond with ONLY a JSON object in this exact format:
+Always respond with ONLY a raw JSON object (no outer markdown fences) in this exact format:
 {"question": "Your question here", "hint": "Optional subtle hint", "expectedTopics": ["topic1", "topic2"]}
-No markdown, no explanation, just the JSON.`;
+When the "question" or "hint" includes a code snippet, ALWAYS format that snippet inside fenced markdown backticks with its language tag and real newlines inside the JSON string, e.g. \`\`\`javascript\\nconst x = 1;\\n\`\`\`. Never write multi-statement code as plain unformatted text.`;
 
     const previousQuestions = []; // No previous questions yet
     const userMsg = `Generate a ${difficulty} level interview question for ${domain}. 
@@ -293,7 +293,8 @@ Respond ONLY with JSON: {"overallFeedback": "detailed summary", "strengths": ["s
     const previousQs = interview.questions.map(q => q.question);
     const systemPrompt = `You are a senior technical interviewer specializing in ${interview.domain}.
 Generate unique interview questions. Never repeat topics already covered.
-Respond ONLY with JSON: {"question": "question text", "hint": "subtle hint", "expectedTopics": ["t1"]}`;
+Respond ONLY with a raw JSON object (no outer markdown fences): {"question": "question text", "hint": "subtle hint", "expectedTopics": ["t1"]}
+When "question" or "hint" includes a code snippet, ALWAYS wrap the code in fenced markdown backticks with its language tag and real newlines inside the JSON string (e.g. \`\`\`javascript\\n...\\n\`\`\`). Never write multi-statement code as plain text.`;
 
     const nextQMsg = `Generate question ${currentIdx + 2} of ${interview.totalQuestions} for ${interview.domain} at ${interview.difficulty} level.
 Previously asked questions: ${JSON.stringify(previousQs)}
