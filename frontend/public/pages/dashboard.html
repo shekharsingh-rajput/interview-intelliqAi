@@ -220,7 +220,25 @@
       color: var(--ink); border-radius: 9999px; padding: 5px 14px; font-size: 12px; font-weight: 600;
       cursor: pointer; transition: border-color 0.2s, color 0.2s, background-color 0.2s;
     }
-    .btn-review:hover { border-color: var(--clay); color: var(--clay); background: #fff; }
+    .btn-review:hover:not(:disabled) { border-color: var(--clay); color: var(--clay); background: #fff; }
+    .action-group {
+      display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap;
+    }
+    .btn-resume {
+      background: var(--clay); border: 1px solid var(--clay); color: #FFFFFF;
+      border-radius: 9999px; padding: 5px 14px; font-size: 12px; font-weight: 600;
+      cursor: pointer; transition: background-color 0.2s, border-color 0.2s, transform 0.2s;
+    }
+    .btn-resume:hover:not(:disabled) { background: var(--clay-deep); border-color: var(--clay-deep); transform: translate3d(0, -1px, 0); }
+    .btn-abandon {
+      background: rgba(181, 87, 59, 0.08); border: 1px solid rgba(181, 87, 59, 0.25);
+      color: var(--clay); border-radius: 9999px; padding: 5px 12px; font-size: 12px; font-weight: 600;
+      cursor: pointer; transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+    }
+    .btn-abandon:hover:not(:disabled) { background: var(--clay); border-color: var(--clay); color: #FFFFFF; }
+    .btn-resume:disabled, .btn-abandon:disabled, .btn-review:disabled {
+      opacity: 0.6; cursor: not-allowed; transform: none;
+    }
 
     /* NEW INTERVIEW 2-COLUMN WORKSPACE */
     .config-layout {
@@ -583,7 +601,7 @@
   <!-- START INTERVIEW OVERLAY -->
   <div class="start-overlay" id="startOverlay" role="status" aria-live="polite"></div>
 
-  <script src="./api.js?v=20261218b"></script>
+  <script src="./api.js?v=20261218c"></script>
   <script>
     if (!Auth.isLoggedIn()) window.location.href = '/';
 
@@ -683,6 +701,8 @@
 
       document.getElementById('historyDomainFilter').addEventListener('change', renderFilteredHistory);
       document.getElementById('historyStatusFilter').addEventListener('change', renderFilteredHistory);
+      document.getElementById('recentList').addEventListener('click', handleTableAction);
+      document.getElementById('historyList').addEventListener('click', handleTableAction);
 
       document.getElementById('detailCloseBtn').addEventListener('click', closeDetail);
       document.getElementById('detailOverlay').addEventListener('click', (e) => {
@@ -796,7 +816,7 @@
         });
 
         sessionStorage.setItem('activeInterview', JSON.stringify(data.interview));
-        window.location.href = 'interview.html';
+        window.location.href = `interview.html?id=${encodeURIComponent(data.interview.id)}`;
       } catch (error) {
         overlay?.classList.remove('show');
         showToast(error.message, 'error');
@@ -829,7 +849,7 @@
         renderRecent();
 
         if (!chartsModulePromise) {
-          chartsModulePromise = import('./js/dashboard-charts.js?v=20261218b');
+          chartsModulePromise = import('./js/dashboard-charts.js?v=20261218c');
         }
         const chartsMod = await chartsModulePromise;
         await chartsMod.renderDashboardCharts(stats);
@@ -849,11 +869,13 @@
       document.getElementById('totalInterviews').textContent = stats.totalInterviews;
       const subEl = document.getElementById('totalInterviewsSub');
       if (subEl) {
-        if (stats.abandonedCount > 0) {
-          subEl.textContent = `${stats.completedCount ?? 0} completed · ${stats.abandonedCount} abandoned`;
-        } else {
-          subEl.textContent = 'All time sessions';
-        }
+        const parts = [`${stats.completedCount ?? 0} completed`];
+        if ((stats.inProgressCount ?? 0) > 0) parts.push(`${stats.inProgressCount} in-progress`);
+        if ((stats.abandonedCount ?? 0) > 0) parts.push(`${stats.abandonedCount} abandoned`);
+        subEl.textContent =
+          stats.inProgressCount > 0 || stats.abandonedCount > 0
+            ? parts.join(' · ')
+            : 'All time sessions';
       }
       document.getElementById('avgScore').textContent = stats.averageScore ? `${stats.averageScore}%` : '—';
       document.getElementById('bestScore').textContent = stats.bestScore ? `${stats.bestScore}%` : '—';
@@ -892,7 +914,17 @@
       const diffColor = diffColors[iv.difficulty] || '#5B5249';
       const statusColor = statusColors[iv.status] || '#5B5249';
       const showScore = iv.status === 'completed' || iv.hasScore;
+      const isInProgress = iv.status === 'in-progress';
       const canReview = iv.status === 'completed' || (iv.questions && iv.questions.length > 0);
+      const id = escapeHtml(iv._id);
+      const actions = [];
+      if (isInProgress) {
+        actions.push(`<button type="button" class="btn-resume" data-action="resume" data-id="${id}">Resume</button>`);
+        actions.push(`<button type="button" class="btn-abandon" data-action="abandon" data-id="${id}">Abandon</button>`);
+      }
+      if (canReview) {
+        actions.push(`<button type="button" class="btn-review" data-action="review" data-id="${id}">Review</button>`);
+      }
       return `<tr>
         <td><strong>${escapeHtml(iv.domain)}</strong></td>
         <td><span class="badge-pill" style="background:${diffColor}1F;color:${diffColor}">${escapeHtml(iv.difficulty)}</span></td>
@@ -900,8 +932,51 @@
         <td>${escapeHtml(iv.questions?.length || 0)} / ${escapeHtml(iv.totalQuestions)}</td>
         <td><span class="badge-pill" style="background:${statusColor}1F;color:${statusColor}">${escapeHtml(iv.status)}</span></td>
         <td style="color:var(--ink-soft);font-size:13px">${escapeHtml(formatDate(iv.startedAt))}</td>
-        <td>${canReview ? `<button type="button" class="btn-review" onclick="viewDetail('${escapeHtml(iv._id)}')">Review</button>` : ''}</td>
+        <td>${actions.length ? `<div class="action-group">${actions.join('')}</div>` : ''}</td>
       </tr>`;
+    }
+
+    function handleTableAction(e) {
+      const btn = e.target.closest('button[data-action][data-id]');
+      if (!btn || btn.disabled) return;
+      const { action, id } = btn.dataset;
+      if (action === 'review') viewDetail(id);
+      else if (action === 'resume') resumeInterviewSession(id, btn);
+      else if (action === 'abandon') abandonInterviewSession(id, btn);
+    }
+
+    async function resumeInterviewSession(id, btn) {
+      const originalText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'Resuming...';
+      try {
+        const data = await apiRequest(`/interviews/${id}/resume`);
+        sessionStorage.setItem('activeInterview', JSON.stringify(data.interview));
+        window.location.href = `interview.html?id=${encodeURIComponent(id)}`;
+      } catch (error) {
+        btn.disabled = false;
+        btn.textContent = originalText;
+        showToast(error.message || 'Unable to resume interview', 'error');
+      }
+    }
+
+    async function abandonInterviewSession(id, btn) {
+      const rowBtns = btn.closest('.action-group')?.querySelectorAll('button') || [btn];
+      rowBtns.forEach((b) => { b.disabled = true; });
+      const originalText = btn.textContent;
+      btn.textContent = 'Abandoning...';
+      try {
+        await apiRequest(`/interviews/${id}`, { method: 'DELETE' });
+        showToast('Interview marked as abandoned', 'success');
+        await loadStats();
+        if (allHistory.length > 0 || document.getElementById('tab-history')?.classList.contains('active')) {
+          await loadHistory();
+        }
+      } catch (error) {
+        rowBtns.forEach((b) => { b.disabled = false; });
+        btn.textContent = originalText;
+        showToast(error.message || 'Failed to abandon interview', 'error');
+      }
     }
 
     async function loadHistory() {

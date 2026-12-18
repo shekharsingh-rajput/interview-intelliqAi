@@ -12,8 +12,41 @@ let isSubmitting = false;
 let cameraModule = null;
 
 export async function initInterviewEngine() {
+  const urlId = new URLSearchParams(window.location.search).get('id');
   const raw = sessionStorage.getItem('activeInterview');
-  if (!raw) {
+
+  if (raw) {
+    try {
+      const parsed = JSON.parse(raw);
+      if (!urlId || String(parsed.id) === String(urlId)) {
+        interview = parsed;
+      }
+    } catch {
+      interview = null;
+    }
+  }
+
+  if (!interview && urlId) {
+    showLoadingOverlay(
+      'Resuming your interview...',
+      'Restoring your active question and progress'
+    );
+    try {
+      const data = await apiRequest(`/interviews/${encodeURIComponent(urlId)}/resume`);
+      interview = data.interview;
+      sessionStorage.setItem('activeInterview', JSON.stringify(interview));
+      hideLoadingOverlay();
+    } catch (error) {
+      hideLoadingOverlay();
+      showToast(error.message || 'Unable to resume interview', 'error');
+      setTimeout(() => {
+        window.location.href = 'dashboard.html';
+      }, 1400);
+      return;
+    }
+  }
+
+  if (!interview) {
     showToast('No active interview found', 'error');
     setTimeout(() => {
       window.location.href = 'dashboard.html';
@@ -21,15 +54,7 @@ export async function initInterviewEngine() {
     return;
   }
 
-  try {
-    interview = JSON.parse(raw);
-  } catch {
-    showToast('Invalid interview session data', 'error');
-    setTimeout(() => {
-      window.location.href = 'dashboard.html';
-    }, 1400);
-    return;
-  }
+  isLastQuestion = interview.questionNumber >= interview.totalQuestions;
 
   document.getElementById('domainChip').textContent = interview.domain;
   document.getElementById('diffChip').textContent = interview.difficulty;
@@ -45,7 +70,7 @@ export async function initInterviewEngine() {
   // Lazy-load WebRTC camera module only when camera practice is enabled
   if (interview.cameraEnabled) {
     try {
-      cameraModule = await import('./camera-practice.js?v=20261218b');
+      cameraModule = await import('./camera-practice.js?v=20261218c');
       await cameraModule.startCameraPractice();
     } catch (err) {
       console.warn('Camera module failed to load:', err);
@@ -314,7 +339,9 @@ async function submitAnswer(skip = false) {
       interview.question = data.nextQuestion.question;
       interview.hint = data.nextQuestion.hint;
       interview.questionNumber = data.nextQuestion.questionNumber;
+      interview.currentQuestion = Math.max(0, data.nextQuestion.questionNumber - 1);
       interview.totalQuestions = data.nextQuestion.totalQuestions;
+      sessionStorage.setItem('activeInterview', JSON.stringify(interview));
     }
   } catch (error) {
     hideLoadingOverlay();
@@ -454,7 +481,7 @@ function showResults(finalInterview) {
 }
 
 async function abandonInterview() {
-  if (!confirm('Exit this interview? Progress will be lost.')) return;
+  if (!confirm('Exit and mark this interview as abandoned? Answered questions are saved on your dashboard.')) return;
   clearInterval(timerInterval);
   if (activeAbortController) activeAbortController.abort();
   if (cameraModule) cameraModule.stopCameraPractice();

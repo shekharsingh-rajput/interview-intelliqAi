@@ -2,6 +2,7 @@ const mongoose = require('mongoose');
 
 const questionSchema = new mongoose.Schema({
   question: { type: String, required: true },
+  hint: { type: String, default: '' },
   userAnswer: { type: String, default: '' },
   feedback: { type: String, default: '' },
   score: { type: Number, default: 0, min: 0, max: 10 },

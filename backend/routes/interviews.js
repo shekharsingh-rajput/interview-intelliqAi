@@ -156,6 +156,7 @@ Make it unique, challenging, and thought-provoking. Vary the question type (conc
       cameraEnabled,
       questions: [{
         question: questionData.question,
+        hint: questionData.hint || '',
         userAnswer: '',
         feedback: '',
         score: 0
@@ -313,6 +314,7 @@ Make this question different in type and topic. Vary between: conceptual, coding
 
     interview.questions.push({
       question: nextQData.question,
+      hint: nextQData.hint || '',
       userAnswer: '',
       feedback: '',
       score: 0
@@ -402,12 +404,54 @@ router.get('/:id', protect, async (req, res) => {
   }
 });
 
+// GET /api/interviews/:id/resume — Resume an in-progress interview session
+router.get('/:id/resume', protect, async (req, res) => {
+  try {
+    const interview = await Interview.findOne({ _id: req.params.id, user: req.user._id });
+    if (!interview) {
+      return res.status(404).json({ success: false, message: 'Interview not found' });
+    }
+    if (interview.status !== 'in-progress') {
+      return res.status(400).json({
+        success: false,
+        message: `Interview is already ${interview.status} and cannot be resumed`
+      });
+    }
+
+    const questions = interview.questions || [];
+    if (questions.length === 0) {
+      return res.status(400).json({ success: false, message: 'Interview has no active question' });
+    }
+
+    const idx = Math.min(Math.max(0, interview.currentQuestion || 0), questions.length - 1);
+    const currentQ = questions[idx];
+
+    res.json({
+      success: true,
+      interview: {
+        id: interview._id,
+        domain: interview.domain,
+        difficulty: interview.difficulty,
+        totalQuestions: interview.totalQuestions,
+        cameraEnabled: interview.cameraEnabled,
+        currentQuestion: idx,
+        question: currentQ.question,
+        hint: currentQ.hint || '',
+        questionNumber: idx + 1
+      }
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, message: 'Failed to resume interview' });
+  }
+});
+
 // GET /api/interviews/stats/overview — Dashboard stats
 router.get('/stats/overview', protect, async (req, res) => {
   try {
     const allInterviews = await Interview.find({ user: req.user._id }).sort({ startedAt: -1 });
 
     let completedCount = 0;
+    let inProgressCount = 0;
     let abandonedCount = 0;
     let totalQuestionsAnswered = 0;
     const scoredSessions = [];
@@ -417,6 +461,7 @@ router.get('/stats/overview', protect, async (req, res) => {
     allInterviews.forEach((doc) => {
       const iv = doc.toObject();
       if (iv.status === 'completed') completedCount += 1;
+      else if (iv.status === 'in-progress') inProgressCount += 1;
       else if (iv.status === 'abandoned') abandonedCount += 1;
 
       const evaluated = getEvaluatedQuestions(iv);
@@ -465,6 +510,7 @@ router.get('/stats/overview', protect, async (req, res) => {
       stats: {
         totalInterviews: allInterviews.length,
         completedCount,
+        inProgressCount,
         abandonedCount,
         totalQuestionsAnswered,
         averageScore:
