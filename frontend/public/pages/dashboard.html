@@ -810,15 +810,18 @@
       document.getElementById('totalInterviews').textContent = stats.totalInterviews;
       const subEl = document.getElementById('totalInterviewsSub');
       if (subEl) {
-        subEl.textContent = stats.abandonedCount > 0
-          ? `Completed (${stats.abandonedCount} abandoned)`
-          : 'Completed sessions';
+        if (stats.abandonedCount > 0) {
+          subEl.textContent = `${stats.completedCount ?? 0} completed · ${stats.abandonedCount} abandoned`;
+        } else {
+          subEl.textContent = 'All time sessions';
+        }
       }
       document.getElementById('avgScore').textContent = stats.averageScore ? `${stats.averageScore}%` : '—';
       document.getElementById('bestScore').textContent = stats.bestScore ? `${stats.bestScore}%` : '—';
 
       const currentUser = Auth.getUser();
-      document.getElementById('totalQs').textContent = currentUser?.stats?.totalQuestions || 0;
+      document.getElementById('totalQs').textContent =
+        stats.totalQuestionsAnswered ?? currentUser?.stats?.totalQuestions ?? 0;
     }
 
     function renderRecent() {
@@ -849,11 +852,12 @@
       const statusColors = { completed:'#5F6E4F', 'in-progress':'#A3772C', abandoned:'#5B5249' };
       const diffColor = diffColors[iv.difficulty] || '#5B5249';
       const statusColor = statusColors[iv.status] || '#5B5249';
+      const showScore = iv.status === 'completed' || iv.hasScore;
       const canReview = iv.status === 'completed' || (iv.questions && iv.questions.length > 0);
       return `<tr>
         <td><strong>${escapeHtml(iv.domain)}</strong></td>
         <td><span class="badge-pill" style="background:${diffColor}1F;color:${diffColor}">${escapeHtml(iv.difficulty)}</span></td>
-        <td>${iv.status === 'completed' ? `<span class="badge-pill" style="background:${color}1F;color:${color}">&#9679; ${escapeHtml(sc)}%</span>` : '—'}</td>
+        <td>${showScore ? `<span class="badge-pill" style="background:${color}1F;color:${color}">&#9679; ${escapeHtml(sc)}%</span>` : '—'}</td>
         <td>${escapeHtml(iv.questions?.length || 0)} / ${escapeHtml(iv.totalQuestions)}</td>
         <td><span class="badge-pill" style="background:${statusColor}1F;color:${statusColor}">${escapeHtml(iv.status)}</span></td>
         <td style="color:var(--ink-soft);font-size:13px">${escapeHtml(formatDate(iv.startedAt))}</td>

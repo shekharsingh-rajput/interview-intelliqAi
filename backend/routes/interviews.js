@@ -336,6 +336,31 @@ Make this question different in type and topic. Vary between: conceptual, coding
   }
 });
 
+function getEvaluatedQuestions(interview) {
+  return (interview.questions || []).filter(
+    (q) => !q.skipped && (q.score > 0 || (q.userAnswer && q.userAnswer.trim().length > 0))
+  );
+}
+
+function computeInterviewScore(interview) {
+  const evaluated = getEvaluatedQuestions(interview);
+  if (evaluated.length === 0) return null;
+  const total = evaluated.reduce((sum, q) => sum + (q.score || 0), 0);
+  return Math.round((total / (evaluated.length * 10)) * 100);
+}
+
+function attachComputedScore(doc) {
+  const obj = typeof doc.toObject === 'function' ? doc.toObject() : { ...doc };
+  const computed = computeInterviewScore(obj);
+  if (obj.status !== 'completed' && computed !== null) {
+    obj.overallScore = computed;
+    obj.hasScore = true;
+  } else {
+    obj.hasScore = obj.status === 'completed';
+  }
+  return obj;
+}
+
 // GET /api/interviews — Get user's interviews
 router.get('/', protect, async (req, res) => {
   try {
@@ -343,11 +368,13 @@ router.get('/', protect, async (req, res) => {
     const limit = parseInt(req.query.limit) || 10;
     const skip = (page - 1) * limit;
 
-    const interviews = await Interview.find({ user: req.user._id })
+    const rawInterviews = await Interview.find({ user: req.user._id })
       .sort({ startedAt: -1 })
       .skip(skip)
       .limit(limit)
       .select('-questions.feedback'); // Exclude detailed feedback from list
+
+    const interviews = rawInterviews.map(attachComputedScore);
 
     const total = await Interview.countDocuments({ user: req.user._id });
 
@@ -364,11 +391,11 @@ router.get('/', protect, async (req, res) => {
 // GET /api/interviews/:id — Get interview details
 router.get('/:id', protect, async (req, res) => {
   try {
-    const interview = await Interview.findOne({ _id: req.params.id, user: req.user._id });
-    if (!interview) {
+    const doc = await Interview.findOne({ _id: req.params.id, user: req.user._id });
+    if (!doc) {
       return res.status(404).json({ success: false, message: 'Interview not found' });
     }
-    res.json({ success: true, interview });
+    res.json({ success: true, interview: attachComputedScore(doc) });
   } catch (error) {
     res.status(500).json({ success: false, message: 'Failed to fetch interview' });
   }
@@ -377,47 +404,80 @@ router.get('/:id', protect, async (req, res) => {
 // GET /api/interviews/stats/overview — Dashboard stats
 router.get('/stats/overview', protect, async (req, res) => {
   try {
-    const [completedInterviews, recentInterviews, abandonedCount] = await Promise.all([
-      Interview.find({ user: req.user._id, status: 'completed' }).sort({ completedAt: -1 }),
-      Interview.find({ user: req.user._id })
-        .sort({ startedAt: -1 })
-        .limit(5)
-        .select('-questions.feedback'),
-      Interview.countDocuments({ user: req.user._id, status: 'abandoned' })
-    ]);
+    const allInterviews = await Interview.find({ user: req.user._id }).sort({ startedAt: -1 });
 
+    let completedCount = 0;
+    let abandonedCount = 0;
+    let totalQuestionsAnswered = 0;
+    const scoredSessions = [];
     const domainStats = {};
     const scoreHistory = [];
 
-    completedInterviews.forEach(interview => {
-      if (!domainStats[interview.domain]) {
-        domainStats[interview.domain] = { count: 0, totalScore: 0, avgScore: 0 };
-      }
-      domainStats[interview.domain].count++;
-      domainStats[interview.domain].totalScore += interview.overallScore;
-      domainStats[interview.domain].avgScore = Math.round(
-        domainStats[interview.domain].totalScore / domainStats[interview.domain].count
-      );
+    allInterviews.forEach((doc) => {
+      const iv = doc.toObject();
+      if (iv.status === 'completed') completedCount += 1;
+      else if (iv.status === 'abandoned') abandonedCount += 1;
 
-      scoreHistory.push({
-        date: interview.completedAt,
-        score: interview.overallScore,
-        domain: interview.domain,
-        difficulty: interview.difficulty
-      });
+      const evaluated = getEvaluatedQuestions(iv);
+      totalQuestionsAnswered += evaluated.length;
+
+      const computed = computeInterviewScore(iv);
+      const effectiveScore =
+        iv.status === 'completed' ? iv.overallScore : computed;
+
+      if (effectiveScore !== null && (iv.status === 'completed' || evaluated.length > 0)) {
+        scoredSessions.push({
+          score: effectiveScore,
+          domain: iv.domain,
+          difficulty: iv.difficulty,
+          date: iv.completedAt || iv.startedAt
+        });
+
+        if (!domainStats[iv.domain]) {
+          domainStats[iv.domain] = { count: 0, totalScore: 0, avgScore: 0 };
+        }
+        domainStats[iv.domain].count += 1;
+        domainStats[iv.domain].totalScore += effectiveScore;
+        domainStats[iv.domain].avgScore = Math.round(
+          domainStats[iv.domain].totalScore / domainStats[iv.domain].count
+        );
+      }
+    });
+
+    // Chronological order for score history chart
+    scoredSessions
+      .slice()
+      .reverse()
+      .slice(-20)
+      .forEach((s) => scoreHistory.push(s));
+
+    const recentInterviews = allInterviews.slice(0, 5).map((doc) => {
+      const obj = attachComputedScore(doc);
+      if (obj.questions) {
+        obj.questions = obj.questions.map(({ feedback, ...rest }) => rest);
+      }
+      return obj;
     });
 
     res.json({
       success: true,
       stats: {
-        totalInterviews: completedInterviews.length,
+        totalInterviews: allInterviews.length,
+        completedCount,
         abandonedCount,
-        averageScore: completedInterviews.length > 0
-          ? Math.round(completedInterviews.reduce((s, i) => s + i.overallScore, 0) / completedInterviews.length)
-          : 0,
-        bestScore: completedInterviews.length > 0 ? Math.max(...completedInterviews.map(i => i.overallScore)) : 0,
+        totalQuestionsAnswered,
+        averageScore:
+          scoredSessions.length > 0
+            ? Math.round(
+                scoredSessions.reduce((s, i) => s + i.score, 0) / scoredSessions.length
+              )
+            : 0,
+        bestScore:
+          scoredSessions.length > 0
+            ? Math.max(...scoredSessions.map((i) => i.score))
+            : 0,
         domainStats,
-        scoreHistory: scoreHistory.slice(-20),
+        scoreHistory,
         recentInterviews
       }
     });
@@ -429,14 +489,23 @@ router.get('/stats/overview', protect, async (req, res) => {
 // DELETE /api/interviews/:id — Abandon interview
 router.delete('/:id', protect, async (req, res) => {
   try {
-    const interview = await Interview.findOneAndUpdate(
-      { _id: req.params.id, user: req.user._id, status: 'in-progress' },
-      { status: 'abandoned' },
-      { new: true }
-    );
+    const interview = await Interview.findOne({
+      _id: req.params.id,
+      user: req.user._id,
+      status: 'in-progress'
+    });
     if (!interview) {
       return res.status(404).json({ success: false, message: 'Interview not found' });
     }
+
+    const partialScore = computeInterviewScore(interview);
+    interview.status = 'abandoned';
+    if (partialScore !== null) {
+      interview.overallScore = partialScore;
+    }
+    interview.duration = interview.questions.reduce((sum, q) => sum + (q.timeSpent || 0), 0);
+    await interview.save();
+
     res.json({ success: true, message: 'Interview abandoned' });
   } catch (error) {
     res.status(500).json({ success: false, message: 'Failed to abandon interview' });
