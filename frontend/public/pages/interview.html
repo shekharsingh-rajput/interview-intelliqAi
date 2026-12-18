@@ -85,7 +85,7 @@
       border-bottom: 1px solid rgba(32, 27, 22, 0.08);
     }
     .header-inner {
-      max-width: 1160px; margin: 0 auto; padding: 12px 24px;
+      width: 100%; padding: 12px clamp(16px, 3vw, 48px);
       display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
     }
 
@@ -131,8 +131,8 @@
     /* WORKSPACE LAYOUT */
     .workspace {
       position: relative; z-index: 10;
-      max-width: 1160px; margin: 0 auto; padding: 28px 24px 64px;
-      display: grid; grid-template-columns: 1.65fr 1fr; gap: 24px; align-items: start;
+      width: 100%; padding: 28px clamp(16px, 3vw, 48px) 64px;
+      display: grid; grid-template-columns: minmax(0, 2fr) minmax(300px, 0.85fr); gap: 24px; align-items: start;
     }
 
     /* PROGRESS */

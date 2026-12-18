@@ -14,7 +14,7 @@ const AuthModal = lazy(() => import('./components/AuthModal'));
 const InfoModal = lazy(() => import('./components/InfoModal'));
 
 function SectionFallback() {
-  return <div className="mx-auto h-64 max-w-6xl px-4" aria-hidden="true" />;
+  return <div className="mx-auto h-64 w-full max-w-[1680px] px-4 sm:px-6 lg:px-10 xl:px-14" aria-hidden="true" />;
 }
 
 export default function App() {

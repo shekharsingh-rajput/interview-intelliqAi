@@ -52,7 +52,7 @@ export default function Nav({ onOpenAuth }) {
     >
       <nav
         aria-label="Primary navigation"
-        className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8"
+        className="mx-auto flex w-full max-w-[1680px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-10 xl:px-14"
       >
         <a
           href="#top"

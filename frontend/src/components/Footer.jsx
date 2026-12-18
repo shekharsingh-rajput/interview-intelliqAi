@@ -1,7 +1,7 @@
 export default function Footer({ onOpenInfo }) {
   return (
     <footer className="relative z-10 border-t border-white/10 bg-dusk text-paper">
-      <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-5 px-4 py-10 sm:flex-row sm:px-6 lg:px-8">
+      <div className="mx-auto flex w-full max-w-[1680px] flex-col items-center justify-between gap-5 px-4 py-10 sm:flex-row sm:px-6 lg:px-10 xl:px-14">
         <p className="text-sm font-medium text-paper/90">
           &copy; 2026 IntelliqAI &middot; BangGang
         </p>

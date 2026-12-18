@@ -101,7 +101,7 @@ export default function Features() {
       id="features"
       ref={sectionRef}
       aria-labelledby="features-heading"
-      className="mx-auto max-w-6xl px-4 py-16 sm:px-6 md:py-24 lg:px-8"
+      className="mx-auto w-full max-w-[1680px] px-4 py-16 sm:px-6 md:py-24 lg:px-10 xl:px-14"
     >
       <div className="mx-auto max-w-2xl text-center">
         <h2

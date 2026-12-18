@@ -72,7 +72,7 @@ export default function Stats() {
     <section
       ref={sectionRef}
       aria-label="Platform highlights"
-      className="mx-auto max-w-6xl px-4 pb-16 sm:px-6 md:pb-24 lg:px-8"
+      className="mx-auto w-full max-w-[1680px] px-4 pb-16 sm:px-6 md:pb-24 lg:px-10 xl:px-14"
     >
       <div className="grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-5">
         {STATS_DATA.map((item) => (

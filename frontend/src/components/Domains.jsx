@@ -45,7 +45,7 @@ export default function Domains({ onSelectDomain }) {
       id="domains"
       ref={sectionRef}
       aria-labelledby="domains-heading"
-      className="mx-auto max-w-6xl px-4 pt-8 pb-20 sm:px-6 md:pt-12 md:pb-28 lg:px-8"
+      className="mx-auto w-full max-w-[1680px] px-4 pt-8 pb-20 sm:px-6 md:pt-12 md:pb-28 lg:px-10 xl:px-14"
     >
       <div className="mx-auto max-w-2xl text-center">
         <h2
@@ -59,7 +59,7 @@ export default function Domains({ onSelectDomain }) {
         </p>
       </div>
 
-      <div className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 sm:gap-4">
+      <div className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-7 sm:gap-4">
         {TECH_DOMAINS.map((domain) => (
           <button
             key={domain.name}

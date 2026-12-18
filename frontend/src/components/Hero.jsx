@@ -89,7 +89,7 @@ export default function Hero({ onOpenAuth }) {
       id="top"
       ref={sectionRef}
       aria-labelledby="hero-heading"
-      className="mx-auto max-w-6xl px-4 pt-14 pb-16 sm:px-6 md:pt-20 md:pb-24 lg:px-8"
+      className="mx-auto w-full max-w-[1680px] px-4 pt-14 pb-16 sm:px-6 md:pt-20 md:pb-24 lg:px-10 xl:px-14"
     >
       <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-10">
         {/* Left Copy Column */}
