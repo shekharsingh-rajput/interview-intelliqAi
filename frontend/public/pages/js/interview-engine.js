@@ -190,13 +190,16 @@ function showLoadingOverlay(
 ) {
   const overlay = document.getElementById('loadingOverlay');
   if (!overlay) return;
-  overlay.innerHTML = createIntelliqLoaderHtml({
-    card: true,
-    title: text,
-    subtitle: sub,
-    titleId: 'loadingText',
-    subId: 'loadingSub'
-  });
+  overlay.innerHTML =
+    typeof createIntelliqLoaderHtml === 'function'
+      ? createIntelliqLoaderHtml({
+          card: true,
+          title: text,
+          subtitle: sub,
+          titleId: 'loadingText',
+          subId: 'loadingSub'
+        })
+      : `<div class="iq-loader-card"><div class="iq-loader-title" id="loadingText">${escapeHtml(text)}</div><div class="iq-loader-sub" id="loadingSub">${escapeHtml(sub)}</div></div>`;
   overlay.classList.add('show');
 
   clearInterval(loadingStageTimer);

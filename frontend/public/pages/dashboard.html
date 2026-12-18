@@ -464,7 +464,7 @@
 
       <div class="glass-panel card-pad">
         <h2 class="card-title">Recent Interviews</h2>
-        <div id="recentList"><div class="loading"><div class="spinner"></div> Loading...</div></div>
+        <div id="recentList"><div class="empty-state"><p>Opening your interview desk...</p></div></div>
       </div>
     </section>
 
@@ -560,7 +560,7 @@
             </select>
           </div>
         </div>
-        <div id="historyList"><div class="loading"><div class="spinner"></div> Loading...</div></div>
+        <div id="historyList"><div class="empty-state"><p>Gathering past interviews...</p></div></div>
       </div>
     </section>
   </main>
@@ -583,9 +583,16 @@
   <!-- START INTERVIEW OVERLAY -->
   <div class="start-overlay" id="startOverlay" role="status" aria-live="polite"></div>
 
-  <script src="./api.js"></script>
+  <script src="./api.js?v=20261218"></script>
   <script>
     if (!Auth.isLoggedIn()) window.location.href = '/';
+
+    function safeLoaderHtml(opts) {
+      if (typeof createIntelliqLoaderHtml === 'function') {
+        return createIntelliqLoaderHtml(opts);
+      }
+      return `<div class="empty-state"><p>${escapeHtml(opts?.title || 'Loading...')}</p></div>`;
+    }
 
     const user = Auth.getUser();
     let stats = null;
@@ -761,7 +768,7 @@
       btn.disabled = true;
       btn.textContent = 'Creating your interview...';
       if (overlay) {
-        overlay.innerHTML = createIntelliqLoaderHtml({
+        overlay.innerHTML = safeLoaderHtml({
           card: true,
           title: `Crafting your ${selectedDomain} session...`,
           subtitle: `Generating ${questionCount} ${selectedDiff.toLowerCase()} interview questions`,
@@ -803,13 +810,20 @@
       statsAbort = new AbortController();
 
       const recentEl = document.getElementById('recentList');
-      recentEl.innerHTML = createIntelliqLoaderHtml({
+      recentEl.innerHTML = safeLoaderHtml({
         title: 'Opening your interview desk...',
-        subtitle: 'Loading score history and domain mastery'
+        subtitle: 'Loading score history and domain mastery',
+        subId: 'overviewLoaderSub'
       });
 
       try {
-        const data = await apiRequest('/interviews/stats/overview', { signal: statsAbort.signal });
+        const data = await apiRequest('/interviews/stats/overview', {
+          signal: statsAbort.signal,
+          onSlowRequest: () => {
+            const sub = document.getElementById('overviewLoaderSub');
+            if (sub) sub.textContent = 'Waking up backend server — first load can take a few seconds...';
+          }
+        });
         stats = data.stats;
         renderStats();
         renderRecent();
@@ -895,7 +909,7 @@
       historyAbort = new AbortController();
 
       const el = document.getElementById('historyList');
-      el.innerHTML = createIntelliqLoaderHtml({
+      el.innerHTML = safeLoaderHtml({
         title: 'Gathering past interviews...',
         subtitle: 'Syncing your session archive'
       });
@@ -945,7 +959,7 @@
       const content = document.getElementById('detailContent');
       overlay.classList.add('active');
       overlay.setAttribute('aria-hidden', 'false');
-      content.innerHTML = createIntelliqLoaderHtml({
+      content.innerHTML = safeLoaderHtml({
         title: 'Opening session transcript...',
         subtitle: 'Retrieving questions, answers, and rubric feedback'
       });

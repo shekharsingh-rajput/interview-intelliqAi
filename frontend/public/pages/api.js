@@ -107,7 +107,7 @@ function formatAiRichText(raw) {
  */
 async function apiRequest(endpoint, options = {}) {
   const {
-    timeoutMs = 25000,
+    timeoutMs = 55000,
     slowThresholdMs = 3500,
     onSlowRequest = null,
     signal: externalSignal = null,
